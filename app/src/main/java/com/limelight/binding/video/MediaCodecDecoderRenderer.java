@@ -41,6 +41,8 @@ import android.view.Choreographer;
 import android.view.Display;
 import android.view.Surface;
 
+import androidx.annotation.RequiresApi;
+
 public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements Choreographer.FrameCallback {
 
     private static final boolean USE_FRAME_RENDER_TIME = false;
@@ -173,7 +175,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int stableFrameCount = 0;
 
     // Method to reset state for new stream session
-    public void resetForNewStream() {
+    public void resetForNewStream(float streamRefreshRate) {
         // Reset all timing state
         stableTimingBaseNs = 0;
         frameSequenceNumber = 0;
@@ -182,7 +184,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
         // Reset performance tracking
         lastFrameTimeNs = 0;
-        // Note: targetFrameIntervalNs will be set from display refresh rate in processFrame()
+        // IMPORTANT: Use actual stream rate, not display rate
+        targetFrameIntervalNs = (long)(1_000_000_000L / streamRefreshRate);
 
         // Reset decode performance tracking
         lastDecodeTimeNs = 0;
@@ -196,8 +199,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         consistentIntervalNs = 0;
         stableFrameCount = 0;
 
-        // Cache the new refresh rate
-        cachedStreamRefreshRate = activity.getWindowManager().getDefaultDisplay().getRefreshRate();
+        // Store the actual stream refresh rate
+        cachedStreamRefreshRate = streamRefreshRate;
         cacheValid = false;
     }
 
@@ -1128,6 +1131,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private void startRendererThread()
     {
         rendererThread = new Thread() {
+            @RequiresApi(api = Build.VERSION_CODES.R)
             @Override
             public void run() {
                 BufferInfo info = new BufferInfo();
@@ -1183,18 +1187,31 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                         cachedDisplay = activity.getWindowManager().getDefaultDisplay();
                                         cachedDisplayRefreshRate = cachedDisplay.getRefreshRate();
                                         if (cachedDisplayRefreshRate <= 0) {
-                                            cachedDisplayRefreshRate = refreshRate;
+                                            cachedDisplayRefreshRate = 60.0f; // Fallback
                                         }
 
-                                        // Use display refresh rate for frame intervals instead of stream rate
-                                        targetFrameIntervalNs = (long) (1_000_000_000L / cachedDisplayRefreshRate);
+                                        // Calculate timing strategy based on stream vs display rate ratio
+                                        float rateRatio = cachedStreamRefreshRate / cachedDisplayRefreshRate;
 
-                                        // Determine if we should use VSync alignment
-                                        float rateDiff = Math.abs(cachedDisplayRefreshRate - refreshRate);
-                                        isNearPerfectMatch = rateDiff < 1.0f;
-                                        useVsyncAlignment = true; // Always use VSync alignment when using display rate
+                                        if (rateRatio > 1.5f) {
+                                            // High frame rate stream on lower refresh display (your case: 240fps on 120Hz)
+                                            // Use stream rate timing with frame skipping strategy
+                                            useVsyncAlignment = false;
+                                            targetFrameIntervalNs = (long)(1_000_000_000L / cachedStreamRefreshRate); // 240fps = 4.17ms
+                                            isNearPerfectMatch = false;
+                                        } else if (Math.abs(rateRatio - 1.0f) < 0.1f) {
+                                            // Near perfect match (120fps on 120Hz)
+                                            useVsyncAlignment = true;
+                                            targetFrameIntervalNs = (long)(1_000_000_000L / cachedDisplayRefreshRate);
+                                            isNearPerfectMatch = true;
+                                        } else {
+                                            // Other cases - use display rate
+                                            useVsyncAlignment = true;
+                                            targetFrameIntervalNs = (long)(1_000_000_000L / cachedDisplayRefreshRate);
+                                            isNearPerfectMatch = false;
+                                        }
 
-                                        cachedVsyncPeriodNs = (long) (1_000_000_000L / cachedDisplayRefreshRate);
+                                        cachedVsyncPeriodNs = (long)(1_000_000_000L / cachedDisplayRefreshRate);
 
                                         // Get VSync offset only if we're using VSync alignment
                                         if (useVsyncAlignment) {
@@ -1226,28 +1243,25 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                     }
                                     lastDecodeTimeNs = nowNs;
 
-                                    // Calculate presentation timestamp
+                                    // Calculate presentation timestamp based on strategy
                                     long ptsNs;
 
                                     if (useVsyncAlignment && isNearPerfectMatch) {
-                                        // VSync-aligned timing for perfectly matched rates
+                                        // VSync-aligned timing for perfectly matched rates (120fps on 120Hz)
                                         long vsyncAlignedBase = nowNs - ((nowNs - cachedVsyncOffsetNs) % cachedVsyncPeriodNs);
 
                                         // Reset timing base periodically or on first frame
-                                        if (stableTimingBaseNs < streamStartTimeNs || (frameCount % 300) == 0) { // Every 5 seconds at 60fps
+                                        if (stableTimingBaseNs < streamStartTimeNs || (frameCount % 300) == 0) {
                                             stableTimingBaseNs = vsyncAlignedBase + cachedVsyncPeriodNs;
                                             frameSequenceNumber = 0;
                                         }
 
                                         frameSequenceNumber++;
-
-                                        // Use consistent sequence-based timing
                                         ptsNs = stableTimingBaseNs + (frameSequenceNumber * cachedVsyncPeriodNs);
 
                                         // Ensure we're not too far behind current time
-                                        long safetyMarginNs = Math.max(300_000L, avgDecodeTimeNs / 4); // At least 0.3ms
+                                        long safetyMarginNs = Math.max(300_000L, avgDecodeTimeNs / 4);
                                         if (ptsNs < nowNs + safetyMarginNs) {
-                                            // We're behind, resync to next safe VSync
                                             long nextSafeVsync = vsyncAlignedBase + cachedVsyncPeriodNs;
                                             while (nextSafeVsync < nowNs + safetyMarginNs) {
                                                 nextSafeVsync += cachedVsyncPeriodNs;
@@ -1257,25 +1271,43 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                             ptsNs = nextSafeVsync;
                                         }
 
-                                    } else {
-                                        // Display-rate timing - always aligned to display refresh
+                                    } else if (!useVsyncAlignment) {
+                                        // High frame rate stream timing (240fps on 120Hz display)
+                                        // Use stream rate intervals with intelligent frame skipping
                                         frameSequenceNumber++;
 
-                                        // Reset timing base if needed
                                         if (stableTimingBaseNs < streamStartTimeNs) {
-                                            stableTimingBaseNs = nowNs + 1_000_000L; // 1ms delay
+                                            stableTimingBaseNs = nowNs + 500_000L; // 0.5ms delay
                                             frameSequenceNumber = 1;
                                         }
 
-                                        // Use display refresh rate intervals (same as VSync period)
+                                        // Use stream rate intervals (4.17ms for 240fps)
                                         ptsNs = stableTimingBaseNs + (frameSequenceNumber * targetFrameIntervalNs);
 
-                                        // Ensure minimum safety margin
+                                        // Minimal safety margin for high frame rate
+                                        long safetyMarginNs = Math.max(150_000L, avgDecodeTimeNs / 6); // More aggressive
+                                        if (ptsNs < nowNs + safetyMarginNs) {
+                                            // Skip ahead to next safe interval
+                                            long intervalsNeeded = ((nowNs + safetyMarginNs - stableTimingBaseNs) / targetFrameIntervalNs) + 1;
+                                            frameSequenceNumber = (int)intervalsNeeded;
+                                            ptsNs = stableTimingBaseNs + (frameSequenceNumber * targetFrameIntervalNs);
+                                        }
+
+                                    } else {
+                                        // Display-rate timing for other cases
+                                        frameSequenceNumber++;
+
+                                        if (stableTimingBaseNs < streamStartTimeNs) {
+                                            stableTimingBaseNs = nowNs + 1_000_000L;
+                                            frameSequenceNumber = 1;
+                                        }
+
+                                        ptsNs = stableTimingBaseNs + (frameSequenceNumber * targetFrameIntervalNs);
+
                                         long safetyMarginNs = Math.max(200_000L, avgDecodeTimeNs / 4);
                                         if (ptsNs < nowNs + safetyMarginNs) {
-                                            // Catch up by jumping to next safe interval
                                             long intervalsNeeded = ((nowNs + safetyMarginNs - stableTimingBaseNs) / targetFrameIntervalNs) + 1;
-                                            frameSequenceNumber = (int) intervalsNeeded;
+                                            frameSequenceNumber = (int)intervalsNeeded;
                                             ptsNs = stableTimingBaseNs + (frameSequenceNumber * targetFrameIntervalNs);
                                         }
                                     }
@@ -1309,8 +1341,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                                             try {
-                                                // Always use display refresh rate since we're targeting display timing
-                                                surface.setFrameRate(cachedDisplayRefreshRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
+                                                // Use stream rate for frame rate hint when not VSync aligned
+                                                float hintRate = useVsyncAlignment ? cachedDisplayRefreshRate : cachedStreamRefreshRate;
+                                                surface.setFrameRate(hintRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
                                             } catch (Throwable t) {
                                                 frameRateHintSupported = false;
                                             }
@@ -1453,7 +1486,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     @Override
     public void start() {
-        resetForNewStream();
+        // If you know what you encoded at
+        float encodedFrameRate = 120.0f; // Your encoder setting
+        resetForNewStream(encodedFrameRate);
         startRendererThread();
         startChoreographerThread();
     }
