@@ -91,6 +91,7 @@
             android:exported="true"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
+            android:screenOrientation="reverseLandscape"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection">
 
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
@@ -112,6 +113,7 @@
             android:exported="true"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
+            android:screenOrientation="reverseLandscape"
             android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection">
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
             <meta-data android:name="WindowManagerPreference:FreeformWindowOrientation" android:value="landscape" />
@@ -130,6 +132,7 @@
             android:name=".AppView"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
+            android:screenOrientation="reverseLandscape"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection">
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
             <meta-data android:name="WindowManagerPreference:FreeformWindowOrientation" android:value="landscape" />
@@ -138,6 +141,7 @@
             android:name=".ProfilesActivity"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
+            android:screenOrientation="reverseLandscape"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection"
             android:theme="@style/SettingsTheme">
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
@@ -147,6 +151,7 @@
             android:name=".EditProfileActivity"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
+            android:screenOrientation="reverseLandscape"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection"
             android:label="@string/title_edit_profile"
             android:theme="@style/SettingsTheme">
@@ -157,6 +162,7 @@
             android:name=".preferences.StreamSettings"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
+            android:screenOrientation="reverseLandscape"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection"
             android:label="Streaming Settings"
             android:theme="@style/SettingsTheme"
@@ -170,6 +176,7 @@
             android:resizeableActivity="true"
             android:windowSoftInputMode="stateVisible"
             android:enableOnBackInvokedCallback="true"
+            android:screenOrientation="reverseLandscape"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection"
             android:label="Add Computer Manually">
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
@@ -192,6 +199,7 @@
             android:launchMode="singleTask"
             android:excludeFromRecents="true"
             android:theme="@style/StreamTheme"
+            android:screenOrientation="reverseLandscape"
             android:preferMinimalPostProcessing="true">
 
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
@@ -221,6 +229,7 @@
             android:name=".HelpActivity"
             android:resizeableActivity="true"
             android:enableOnBackInvokedCallback="true"
+            android:screenOrientation="reverseLandscape"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection">
             <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="system-default" />
             <meta-data android:name="WindowManagerPreference:FreeformWindowOrientation" android:value="landscape" />
@@ -228,7 +237,8 @@
 
 
         <activity android:name=".DebugInfoActivity"
-            android:launchMode="singleTask"/>
+            android:launchMode="singleTask"
+            android:screenOrientation="reverseLandscape"/>
 
         <!-- 无障碍 实体键盘 屏蔽某些快捷键 -->
         <service

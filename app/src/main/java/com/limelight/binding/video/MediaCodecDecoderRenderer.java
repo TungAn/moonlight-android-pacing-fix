@@ -152,6 +152,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int frameCount = 0;
     private long streamStartTimeNs = 0;
 
+    // Drift correction without periodic resets
+    private long lastDriftCheckNs = 0;
+    private long accumulatedDriftNs = 0;
+
     // Surface for frame rate hint
     private Surface surface;
 
