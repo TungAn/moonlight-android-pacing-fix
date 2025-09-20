@@ -152,6 +152,13 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int frameCount = 0;
     private long streamStartTimeNs = 0;
 
+    // Frame burst prevention - lightweight approach
+    private long lastFrameTimeNs = 0;
+    private long expectedNextFrameNs = 0;
+    private final long[] recentFrameIntervals = new long[4]; // Small circular buffer
+    private int intervalIndex = 0;
+    private boolean burstProtectionActive = false;
+
     // Drift correction without periodic resets
     private long lastDriftCheckNs = 0;
     private long accumulatedDriftNs = 0;
@@ -170,9 +177,13 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private boolean useVsyncAlignment = true;
     private boolean cacheValid = false;
 
-    // Optimized constants
-    private long fixedSafetyMarginNs = 250_000L; // Fixed 0.25ms - no dynamic adjustment
+    // Optimized constants - less aggressive than before
+    private long fixedSafetyMarginNs = 200_000L; // Back to 0.2ms for stability
     private boolean frameRateHintSupported = true;
+
+    // Frame burst thresholds
+    private long maxFrameDeviationNs; // Will be set to 20% of target interval
+    private long minFrameIntervalNs; // Will be set to 80% of target interval
 
     // Method to reset state for new stream session
     public void resetForNewStream(float streamRefreshRate) {
@@ -191,9 +202,25 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         // Reset presentation tracking
         lastPresentationTimeNs = 0;
 
+        // Reset burst protection
+        lastFrameTimeNs = 0;
+        expectedNextFrameNs = 0;
+        intervalIndex = 0;
+        burstProtectionActive = false;
+
         // Calculate timing intervals
         targetFrameIntervalNs = (long)(1_000_000_000L / streamRefreshRate);
         cachedStreamRefreshRate = streamRefreshRate;
+
+        // Set burst protection thresholds - conservative
+        maxFrameDeviationNs = targetFrameIntervalNs / 5; // 20% deviation allowed
+        minFrameIntervalNs = (targetFrameIntervalNs * 4) / 5; // 80% of target as minimum
+
+        // Initialize frame interval tracking
+        for (int i = 0; i < recentFrameIntervals.length; i++) {
+            recentFrameIntervals[i] = targetFrameIntervalNs;
+        }
+
         cacheValid = false;
     }
 
@@ -201,6 +228,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     public void setSurface(Surface surface) {
         this.surface = surface;
     }
+
 
     private MediaCodecInfo findAvcDecoder() {
         MediaCodecInfo decoder = MediaCodecHelper.findProbableSafeDecoder("video/avc", MediaCodecInfo.CodecProfileLevel.AVCProfileHigh);
@@ -1169,6 +1197,26 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
                                     long nowNs = System.nanoTime();
 
+                                    // Conservative burst detection - only track, don't drop frames
+                                    if (lastFrameTimeNs > 0 && frameCount > 10) { // Only after initial frames
+                                        long actualInterval = nowNs - lastFrameTimeNs;
+
+                                        // Update interval history
+                                        recentFrameIntervals[intervalIndex] = actualInterval;
+                                        intervalIndex = (intervalIndex + 1) % recentFrameIntervals.length;
+
+                                        // Check for burst pattern
+                                        if (actualInterval < minFrameIntervalNs) {
+                                            // Frame came early - this might be a burst
+                                            // But don't drop it, just adjust timing
+                                            burstProtectionActive = true;
+                                        } else if (actualInterval > targetFrameIntervalNs + maxFrameDeviationNs) {
+                                            // Frame came late - reset burst protection
+                                            burstProtectionActive = false;
+                                        }
+                                    }
+                                    lastFrameTimeNs = nowNs;
+
                                     // Initialize timing on first frame only
                                     if (streamStartTimeNs == 0) {
                                         streamStartTimeNs = nowNs;
@@ -1202,7 +1250,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                             isNearPerfectMatch = false;
                                         }
 
-                                        cachedVsyncPeriodNs = (long) (1_000_000_000L / cachedDisplayRefreshRate);
+                                        cachedVsyncPeriodNs = (long)(1_000_000_000L / cachedDisplayRefreshRate);
 
                                         // Set frame rate hint once at startup
                                         if (frameRateHintSupported && surface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -1228,7 +1276,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                     }
                                     lastDecodeTimeNs = nowNs;
 
-                                    // Calculate presentation timestamp - streamlined logic
+                                    // Calculate presentation timestamp - with burst smoothing
                                     frameSequenceNumber++;
                                     long ptsNs;
 
@@ -1247,7 +1295,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                         // Simple catch-up without disrupting sequence
                                         if (ptsNs < nowNs + fixedSafetyMarginNs) {
                                             long missedFrames = ((nowNs + fixedSafetyMarginNs - stableTimingBaseNs) / cachedVsyncPeriodNs) + 1;
-                                            frameSequenceNumber = (int) missedFrames;
+                                            frameSequenceNumber = (int)missedFrames;
                                             ptsNs = stableTimingBaseNs + (frameSequenceNumber * cachedVsyncPeriodNs);
                                         }
 
@@ -1263,14 +1311,33 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                         // Simple catch-up logic
                                         if (ptsNs < nowNs + fixedSafetyMarginNs) {
                                             long missedFrames = ((nowNs + fixedSafetyMarginNs - stableTimingBaseNs) / targetFrameIntervalNs) + 1;
-                                            frameSequenceNumber = (int) missedFrames;
+                                            frameSequenceNumber = (int)missedFrames;
                                             ptsNs = stableTimingBaseNs + (frameSequenceNumber * targetFrameIntervalNs);
+                                        }
+                                    }
+
+                                    // Burst smoothing - adjust timing if burst detected
+                                    if (burstProtectionActive && frameCount > 10) {
+                                        // Calculate average of recent intervals
+                                        long intervalSum = 0;
+                                        for (long interval : recentFrameIntervals) {
+                                            intervalSum += interval;
+                                        }
+                                        long avgRecentInterval = intervalSum / recentFrameIntervals.length;
+
+                                        // If recent average is significantly different from target, gradually adjust
+                                        if (Math.abs(avgRecentInterval - targetFrameIntervalNs) > maxFrameDeviationNs) {
+                                            long adjustment = (avgRecentInterval - targetFrameIntervalNs) / 4; // 25% adjustment
+                                            // Apply small timing adjustment to smooth out bursts
+                                            if (Math.abs(adjustment) > 100_000L && Math.abs(adjustment) < 2_000_000L) { // 0.1-2ms range
+                                                ptsNs += adjustment;
+                                            }
                                         }
                                     }
 
                                     // Simplified monotonicity - minimal disruption
                                     if (ptsNs <= lastPresentationTimeNs) {
-                                        ptsNs = lastPresentationTimeNs + (targetFrameIntervalNs >> 1); // Half interval increment
+                                        ptsNs = lastPresentationTimeNs + (targetFrameIntervalNs / 2); // Half interval increment
                                     }
 
                                     lastPresentationTimeNs = ptsNs;
