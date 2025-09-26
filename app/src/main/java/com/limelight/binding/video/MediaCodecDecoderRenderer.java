@@ -36,13 +36,14 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Process;
 import android.os.SystemClock;
+import android.util.Log;
 import android.util.Range;
 import android.view.Choreographer;
 import android.view.Display;
 import android.view.Surface;
+import android.os.PowerManager;
 
 import androidx.annotation.RequiresApi;
-
 public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements Choreographer.FrameCallback {
 
     private static final boolean USE_FRAME_RENDER_TIME = false;
@@ -78,6 +79,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private boolean invertResolution;
     private int videoFormat;
     private Surface renderTarget;
+    private SharpenRenderer sharpenRenderer;
     private volatile boolean stopping;
     private CrashListener crashListener;
     private boolean reportedCrash;
@@ -110,7 +112,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private boolean needsBaselineSpsHack;
     private SeqParameterSet savedSps;
 
-    private RendererException initialException;
+    private com.limelight.binding.video.MediaCodecDecoderRenderer.RendererException initialException;
     private long initialExceptionTimestamp;
     private static final int EXCEPTION_REPORT_DELAY_MS = 3000;
 
@@ -140,7 +142,6 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int numFramesOut;
 
 
-    // Class-level instance variables
     private long lastDecodeTimeNs = 0;
     private long avgDecodeTimeNs = 1_500_000L;
     private long rollingDecodeSum = 7_500_000L; // 5 * avgDecodeTimeNs for rolling average
@@ -159,6 +160,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private int intervalIndex = 0;
     private boolean burstProtectionActive = false;
 
+    // Startup stabilization tracking
+    private boolean isWarmingUp = true;
+    private int warmupFrameCount = 0;
+    private static final int WARMUP_FRAMES = 15; // Frames needed for stability
+    private long warmupStartTimeNs = 0;
+
     // Drift correction without periodic resets
     private long lastDriftCheckNs = 0;
     private long accumulatedDriftNs = 0;
@@ -176,10 +183,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     private boolean isNearPerfectMatch = false;
     private boolean useVsyncAlignment = true;
     private boolean cacheValid = false;
+    private boolean hdrContentActive = false;
 
     // Optimized constants - less aggressive than before
-    private long fixedSafetyMarginNs = 200_000L; // Back to 0.2ms for stability
+    private long fixedSafetyMarginNs = 500_000L; // Back to 0.2ms for stability
     private boolean frameRateHintSupported = true;
+    private static final float MAX_SHARPEN_AMOUNT = 4.0f;
 
     // Frame burst thresholds
     private long maxFrameDeviationNs; // Will be set to 20% of target interval
@@ -208,6 +217,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         intervalIndex = 0;
         burstProtectionActive = false;
 
+        // Reset warmup tracking
+        isWarmingUp = true;
+        warmupFrameCount = 0;
+        warmupStartTimeNs = 0;
+
         // Calculate timing intervals
         targetFrameIntervalNs = (long)(1_000_000_000L / streamRefreshRate);
         cachedStreamRefreshRate = streamRefreshRate;
@@ -229,6 +243,69 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         this.surface = surface;
     }
 
+    // Samsung S23 Ultra optimization - call this when starting stream
+    public void optimizeForSamsungFlagship(Activity activity) {
+        // Force sustained performance mode for consistent frame rates
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                activity.getWindow().setSustainedPerformanceMode(true);
+            } catch (Throwable t) {
+                // Ignore if not supported
+            }
+        }
+
+        // More aggressive frame rate hint for Samsung devices
+        if (frameRateHintSupported && surface != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                // Use FIXED_SOURCE for more aggressive frame rate control on Samsung
+                surface.setFrameRate(cachedStreamRefreshRate, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
+            } catch (Throwable t) {
+                // Fallback to default compatibility
+                try {
+                    surface.setFrameRate(cachedStreamRefreshRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
+                } catch (Throwable t2) {
+                    frameRateHintSupported = false;
+                }
+            }
+        }
+
+        // Request battery optimization exemption for consistent performance
+        try {
+            PowerManager pm = (PowerManager) activity.getSystemService(Context.POWER_SERVICE);
+            String packageName = activity.getPackageName();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (pm != null && !pm.isIgnoringBatteryOptimizations(packageName)) {
+                    // Don't automatically open settings, just log that optimization would help
+                    Log.i("FrameTiming", "Battery optimization exemption would improve performance");
+                }
+            }
+        } catch (Throwable t) {
+            // Ignore if permission not available
+        }
+
+        // Boost thread priorities for streaming
+        try {
+            // Set current thread (should be decode/render thread) to urgent display priority
+            Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY);
+        } catch (Throwable t) {
+            // Fallback to display priority
+            try {
+                Process.setThreadPriority(Process.THREAD_PRIORITY_DISPLAY);
+            } catch (Throwable t2) {
+                // Ignore if can't set priority
+            }
+        }
+
+        // Samsung-specific: Try to disable frame rate limiting
+        try {
+            // This is a hint to Samsung's frame manager to be less aggressive
+            if (Build.MANUFACTURER.toLowerCase().contains("samsung")) {
+                android.util.Log.i("FrameTiming", "Samsung device detected - using aggressive frame control");
+            }
+        } catch (Throwable t) {
+            // Ignore
+        }
+    }
 
     private MediaCodecInfo findAvcDecoder() {
         MediaCodecInfo decoder = MediaCodecHelper.findProbableSafeDecoder("video/avc", MediaCodecInfo.CodecProfileLevel.AVCProfileHigh);
@@ -394,6 +471,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     public void setRenderTarget(Surface renderTarget) {
         this.renderTarget = renderTarget;
+        if (renderTarget == null) {
+            releaseSharpenRenderer();
+        }
+        else if (sharpenRenderer != null) {
+            sharpenRenderer.updateOutputSurface(renderTarget);
+        }
     }
 
     public MediaCodecDecoderRenderer(Activity activity, PreferenceConfiguration prefs,
@@ -584,7 +667,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             videoFormat.setInteger(MediaFormat.KEY_COLOR_RANGE,
                     getPreferredColorRange() == MoonBridge.COLOR_RANGE_FULL ?
-                    MediaFormat.COLOR_RANGE_FULL : MediaFormat.COLOR_RANGE_LIMITED);
+                            MediaFormat.COLOR_RANGE_FULL : MediaFormat.COLOR_RANGE_LIMITED);
 
             // If the stream is HDR-capable, the decoder will detect transitions in color standards
             // rather than us hardcoding them into the MediaFormat.
@@ -639,7 +722,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
         LimeLog.info("Configuring with format: "+format);
 
-        videoDecoder.configure(format, renderTarget, null, 0);
+        Surface surfaceForDecoder = resolveDecoderSurface();
+        videoDecoder.configure(format, surfaceForDecoder != null ? surfaceForDecoder : renderTarget, null, 0);
 
         configuredFormat = format;
 
@@ -662,6 +746,49 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
             legacyInputBuffers = videoDecoder.getInputBuffers();
+        }
+    }
+
+    private Surface resolveDecoderSurface() {
+        Surface target = renderTarget;
+        if (target == null) {
+            return null;
+        }
+
+        float requested = prefs.videoSharpenStrength / 50f;
+        float amount = Math.max(0f, Math.min(requested, MAX_SHARPEN_AMOUNT));
+        float clampValue = Math.max(0.5f, Math.min(prefs.videoSharpenClamp / 100f, 8.0f));
+        float radiusValue = Math.max(0.5f, Math.min(prefs.videoSharpenRadius / 100f, 4.0f));
+        if (amount <= 0f) {
+            releaseSharpenRenderer();
+            return target;
+        }
+
+        try {
+            if (sharpenRenderer == null) {
+                sharpenRenderer = new SharpenRenderer(target, amount);
+                LimeLog.info("Sharpen filter enabled with amount=" + amount);
+            }
+            else {
+                sharpenRenderer.updateOutputSurface(target);
+            }
+            sharpenRenderer.setSharpenAmount(amount);
+            sharpenRenderer.setUserClamp(clampValue);
+            sharpenRenderer.setRadius(radiusValue);
+            sharpenRenderer.setHdrMode(hdrContentActive);
+            sharpenRenderer.setVideoSize(initialWidth, initialHeight);
+            return sharpenRenderer.getInputSurface();
+        } catch (RuntimeException e) {
+            LimeLog.warning("Sharpen filter unavailable: " + e.getMessage());
+            releaseSharpenRenderer();
+            return target;
+        }
+    }
+
+    private void releaseSharpenRenderer() {
+        if (sharpenRenderer != null) {
+            sharpenRenderer.release();
+            sharpenRenderer = null;
         }
     }
 
@@ -929,7 +1056,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                             reportedCrash = true;
                             crashListener.notifyCrash(e);
                         }
-                        throw new RendererException(this, e);
+                        throw new com.limelight.binding.video.MediaCodecDecoderRenderer.RendererException(this, e);
                     }
                 }
 
@@ -1066,7 +1193,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             }
             else {
                 // This is the first exception we've hit
-                initialException = new RendererException(this, e);
+                initialException = new com.limelight.binding.video.MediaCodecDecoderRenderer.RendererException(this, e);
                 initialExceptionTimestamp = SystemClock.uptimeMillis();
             }
         }
@@ -1144,7 +1271,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         choreographerHandler.post(new Runnable() {
             @Override
             public void run() {
-                Choreographer.getInstance().postFrameCallback(MediaCodecDecoderRenderer.this);
+                Choreographer.getInstance().postFrameCallback(com.limelight.binding.video.MediaCodecDecoderRenderer.this);
             }
         });
     }
@@ -1168,15 +1295,29 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
                             // Render the latest frame now if frame pacing isn't in balanced mode
                             if (prefs.framePacing != PreferenceConfiguration.FRAME_PACING_BALANCED) {
-                                // Get the last output buffer in the queue
-                                while ((outIndex = videoDecoder.dequeueOutputBuffer(info, 0)) >= 0) {
-                                    videoDecoder.releaseOutputBuffer(lastIndex, false);
+                                int chosenIndex = lastIndex;
+                                long chosenPtsUs = presentationTimeUs;
 
+                                final long selectionNowNs = System.nanoTime();
+
+                                // Get the last output buffer in the queue, but only drop when newer frames are preferable
+                                while ((outIndex = videoDecoder.dequeueOutputBuffer(info, 0)) >= 0) {
                                     numFramesOut++;
 
-                                    lastIndex = outIndex;
-                                    presentationTimeUs = info.presentationTimeUs;
+                                    long candidatePtsUs = info.presentationTimeUs;
+
+                                    if (shouldPreferCandidate(selectionNowNs, chosenPtsUs, candidatePtsUs)) {
+                                        videoDecoder.releaseOutputBuffer(chosenIndex, false);
+                                        chosenIndex = outIndex;
+                                        chosenPtsUs = candidatePtsUs;
+                                    }
+                                    else {
+                                        videoDecoder.releaseOutputBuffer(outIndex, false);
+                                    }
                                 }
+
+                                lastIndex = chosenIndex;
+                                presentationTimeUs = chosenPtsUs;
 
                                 if (prefs.framePacing == PreferenceConfiguration.FRAME_PACING_MAX_SMOOTHNESS ||
                                         prefs.framePacing == PreferenceConfiguration.FRAME_PACING_CAP_FPS) {
@@ -1197,8 +1338,22 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
                                     long nowNs = System.nanoTime();
 
+                                    // Warmup phase tracking
+                                    if (isWarmingUp) {
+                                        if (warmupStartTimeNs == 0) {
+                                            warmupStartTimeNs = nowNs;
+                                        }
+                                        warmupFrameCount++;
+
+                                        // Exit warmup after enough frames AND minimum time
+                                        if (warmupFrameCount >= WARMUP_FRAMES && (nowNs - warmupStartTimeNs) > 500_000_000L) { // 500ms min
+                                            isWarmingUp = false;
+                                            android.util.Log.i("FrameTiming", "Warmup complete after " + warmupFrameCount + " frames");
+                                        }
+                                    }
+
                                     // Conservative burst detection - only track, don't drop frames
-                                    if (lastFrameTimeNs > 0 && frameCount > 10) { // Only after initial frames
+                                    if (lastFrameTimeNs > 0 && frameCount > 10 && !isWarmingUp) { // Skip during warmup
                                         long actualInterval = nowNs - lastFrameTimeNs;
 
                                         // Update interval history
@@ -1220,7 +1375,16 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                     // Initialize timing on first frame only
                                     if (streamStartTimeNs == 0) {
                                         streamStartTimeNs = nowNs;
-                                        stableTimingBaseNs = nowNs + 1_000_000L; // 1ms initial delay
+
+                                        // During warmup, use more conservative timing
+                                        if (isWarmingUp) {
+                                            stableTimingBaseNs = nowNs + 2_000_000L; // 2ms initial delay during warmup
+                                        } else {
+                                            stableTimingBaseNs = nowNs + 500_000L; // 0.5ms delay after warmup
+                                        }
+
+                                        // Samsung/Snapdragon specific optimizations for frame consistency
+                                        optimizeForSamsungFlagship(activity);
 
                                         // One-time cache of display properties
                                         cachedDisplay = activity.getWindowManager().getDefaultDisplay();
@@ -1316,8 +1480,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                         }
                                     }
 
-                                    // Burst smoothing - adjust timing if burst detected
-                                    if (burstProtectionActive && frameCount > 10) {
+                                    // Burst smoothing - adjust timing if burst detected (skip during warmup)
+                                    if (burstProtectionActive && frameCount > 10 && !isWarmingUp) {
                                         // Calculate average of recent intervals
                                         long intervalSum = 0;
                                         for (long interval : recentFrameIntervals) {
@@ -1388,6 +1552,16 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                                     LimeLog.info("Output format changed");
                                     outputFormat = videoDecoder.getOutputFormat();
                                     LimeLog.info("New output format: " + outputFormat);
+                                    if (sharpenRenderer != null && outputFormat != null) {
+                                        try {
+                                            int width = outputFormat.getInteger(MediaFormat.KEY_WIDTH);
+                                            int height = outputFormat.getInteger(MediaFormat.KEY_HEIGHT);
+                                            if (width > 0 && height > 0) {
+                                                sharpenRenderer.setVideoSize(width, height);
+                                            }
+                                        } catch (Exception ignored) {
+                                        }
+                                    }
                                     break;
                                 default:
                                     break;
@@ -1404,6 +1578,30 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         rendererThread.setName("Video - Renderer (MediaCodec)");
         rendererThread.setPriority(Thread.NORM_PRIORITY + 2);
         rendererThread.start();
+    }
+
+    private boolean shouldPreferCandidate(long selectionNowNs, long currentPtsUs, long candidatePtsUs) {
+        long currentPtsNs = currentPtsUs * 1000L;
+        long candidatePtsNs = candidatePtsUs * 1000L;
+
+        if (candidatePtsNs <= currentPtsNs) {
+            return false;
+        }
+
+        long lateAllowanceNs = fixedSafetyMarginNs + 200_000L;
+        if (currentPtsNs + lateAllowanceNs < selectionNowNs) {
+            return true;
+        }
+
+        long currentDelta = Math.abs(currentPtsNs - selectionNowNs);
+        long candidateDelta = Math.abs(candidatePtsNs - selectionNowNs);
+
+        long intervalNs = targetFrameIntervalNs > 0 ? targetFrameIntervalNs : 8_000_000L;
+        if (candidatePtsNs - selectionNowNs > intervalNs + fixedSafetyMarginNs) {
+            return false;
+        }
+
+        return candidateDelta <= currentDelta;
     }
 
     private boolean fetchNextInputBuffer() {
@@ -1466,12 +1664,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             // We've been hung for 5 seconds and no other exception was reported,
             // so generate a decoder hung exception
             if (deltaMs >= 5000 && initialException == null) {
-                DecoderHungException decoderHungException = new DecoderHungException(deltaMs);
+                com.limelight.binding.video.MediaCodecDecoderRenderer.DecoderHungException decoderHungException = new com.limelight.binding.video.MediaCodecDecoderRenderer.DecoderHungException(deltaMs);
                 if (!reportedCrash) {
                     reportedCrash = true;
                     crashListener.notifyCrash(decoderHungException);
                 }
-                throw new RendererException(this, decoderHungException);
+                throw new com.limelight.binding.video.MediaCodecDecoderRenderer.RendererException(this, decoderHungException);
             }
 
             return false;
@@ -1483,7 +1681,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     @Override
     public void start() {
         // If you know what you encoded at
-        float encodedFrameRate = 120.0f; // Your encoder setting
+        float encodedFrameRate = prefs.fps; // Your encoder setting
         resetForNewStream(encodedFrameRate);
         startRendererThread();
         startChoreographerThread();
@@ -1514,10 +1712,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                     choreographerHandlerThread.quit();
 
                     // Deregister the frame callback (if registered)
-                    Choreographer.getInstance().removeFrameCallback(MediaCodecDecoderRenderer.this);
+                    Choreographer.getInstance().removeFrameCallback(com.limelight.binding.video.MediaCodecDecoderRenderer.this);
                 }
             });
         }
+
     }
 
     @Override
@@ -1562,6 +1761,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         // HDR metadata is only supported in Android 7.0 and later, so don't bother
         // restarting the codec on anything earlier than that.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            hdrContentActive = enabled;
+            if (sharpenRenderer != null) {
+                sharpenRenderer.setHdrMode(enabled);
+            }
             if (currentHdrMetadata != null && (!enabled || hdrMetadata == null)) {
                 currentHdrMetadata = null;
             }
@@ -2044,7 +2247,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 reportedCrash = true;
                 crashListener.notifyCrash(exception);
             }
-            throw new RendererException(this, exception);
+            throw new com.limelight.binding.video.MediaCodecDecoderRenderer.RendererException(this, exception);
         }
 
         // Copy data from our buffer list into the input buffer
@@ -2146,7 +2349,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         public String toString() {
             String str = "";
 
-            str += "Hang time: "+hangTimeMs+" ms"+ RendererException.DELIMITER;
+            str += "Hang time: "+hangTimeMs+" ms"+ com.limelight.binding.video.MediaCodecDecoderRenderer.RendererException.DELIMITER;
             str += super.toString();
 
             return str;
@@ -2159,7 +2362,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
         private String text;
 
-        RendererException(MediaCodecDecoderRenderer renderer, Exception e) {
+        RendererException(com.limelight.binding.video.MediaCodecDecoderRenderer renderer, Exception e) {
             this.text = generateText(renderer, e);
         }
 
@@ -2167,7 +2370,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             return text;
         }
 
-        private String generateText(MediaCodecDecoderRenderer renderer, Exception originalException) {
+        private String generateText(com.limelight.binding.video.MediaCodecDecoderRenderer renderer, Exception originalException) {
             String str;
 
             if (renderer.numVpsIn == 0 && renderer.numSpsIn == 0 && renderer.numPpsIn == 0) {

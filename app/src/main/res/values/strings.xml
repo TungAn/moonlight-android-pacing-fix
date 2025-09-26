@@ -197,6 +197,15 @@
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">Resolution Scale Factor</string>
     <string name="summary_resolution_scale_factor">Server side requested virtual screen resolution will be multiplied by this factor. Streaming resolution are not affected.\ne.g. 120% will make 2000x1000 become 2400x1200.\nSetting a higher scale factor will improve image quality for some games.\nRequires Apollo to take effect.</string>
+    <string name="title_video_sharpen_strength">Image Sharpening</string>
+    <string name="summary_video_sharpen_strength">Apply GPU-based sharpening to the decoded video. 0% keeps the original picture.</string>
+    <string name="suffix_seekbar_sharpen_strength">%</string>
+    <string name="title_video_sharpen_clamp">Sharpen Clamp</string>
+    <string name="summary_video_sharpen_clamp">Limit highlights added by sharpening. Lower values preserve natural contrast, higher values increase pop.</string>
+    <string name="suffix_seekbar_sharpen_clamp">%</string>
+    <string name="title_video_sharpen_radius">Sharpen Radius</string>
+    <string name="summary_video_sharpen_radius">Control how far from each pixel detail is sampled. Higher values sharpen larger features.</string>
+    <string name="suffix_seekbar_sharpen_radius">%</string>
     <string name="resolution_prefix_native">Native</string>
     <string name="resolution_prefix_native_fullscreen">Native Full-Screen</string>
     <string name="resolution_prefix_native_landscape">(Landscape)</string>
