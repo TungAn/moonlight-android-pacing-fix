@@ -764,7 +764,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         float amount = Math.max(0f, Math.min(requested, MAX_SHARPEN_AMOUNT));
         float clampValue = Math.max(0.5f, Math.min(prefs.videoSharpenClamp / 100f, 8.0f));
         float radiusValue = Math.max(0.5f, Math.min(prefs.videoSharpenRadius / 100f, 4.0f));
-        if (amount <= 0f) {
+        float saturationValue = Math.max(0.0f, Math.min(prefs.videoSaturation / 100f, 3.0f));
+        boolean saturationActive = Math.abs(saturationValue - 1.0f) > 0.01f; // Keep shader path if vivid colour is requested
+        if (amount <= 0f && !saturationActive) {
             releaseSharpenRenderer();
             return target;
         }
@@ -780,6 +782,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             sharpenRenderer.setSharpenAmount(amount);
             sharpenRenderer.setUserClamp(clampValue);
             sharpenRenderer.setRadius(radiusValue);
+            sharpenRenderer.setSaturation(saturationValue);
             sharpenRenderer.setHdrMode(hdrContentActive);
             sharpenRenderer.setVideoSize(initialWidth, initialHeight);
             return sharpenRenderer.getInputSurface();

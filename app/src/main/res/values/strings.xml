@@ -206,6 +206,9 @@
     <string name="title_video_sharpen_radius">Sharpen Radius</string>
     <string name="summary_video_sharpen_radius">Control how far from each pixel detail is sampled. Higher values sharpen larger features.</string>
     <string name="suffix_seekbar_sharpen_radius">%</string>
+    <string name="title_video_saturation">Image Saturation</string>
+    <string name="summary_video_saturation">Increase for more vivid colour or reduce for a softer look. 100% keeps the original balance.</string>
+    <string name="suffix_seekbar_video_saturation">%</string>
     <string name="resolution_prefix_native">Native</string>
     <string name="resolution_prefix_native_fullscreen">Native Full-Screen</string>
     <string name="resolution_prefix_native_landscape">(Landscape)</string>

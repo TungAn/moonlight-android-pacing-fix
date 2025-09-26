@@ -56,6 +56,7 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
             "uniform vec2 uTexelStep;\n" +
             "uniform float uClampHigh;\n" +
             "uniform vec3 uLumaWeights;\n" +
+            "uniform float uSaturation;\n" +
             "varying vec2 vTexCoord;\n" +
             "void main() {\n" +
             "  vec3 center = texture2D(uTexture, vTexCoord).rgb;\n" +
@@ -73,6 +74,8 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
             "  vec3 chromaResidual = detail - lumaDetail * uLumaWeights;\n" +
             "  vec3 amplified = clamp(baseSharpen + chromaResidual * extra, 0.0, uClampHigh);\n" +
             "  vec3 result = clamp(mix(center, amplified, primary), 0.0, uClampHigh);\n" +
+            "  vec3 lumaVec = vec3(dot(result, uLumaWeights));\n" +
+            "  result = clamp(lumaVec + (result - lumaVec) * uSaturation, 0.0, uClampHigh);\n" +
             "  gl_FragColor = vec4(result, 1.0);\n" +
             "}";
 
@@ -101,6 +104,7 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
     private int texelStepHandle;
     private int clampHandle;
     private int lumaHandle;
+    private int saturationHandle;
 
     private volatile float sharpenAmount;
     private volatile boolean released;
@@ -111,6 +115,7 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
     private volatile float clampHigh = 1.0f;
     private volatile float userClamp = 1.0f;
     private volatile float radius = 1.0f;
+    private volatile float saturation = 1.0f;
     private volatile float lumaWeightR = 0.2126f;
     private volatile float lumaWeightG = 0.7152f;
     private volatile float lumaWeightB = 0.0722f;
@@ -157,11 +162,15 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
     void setUserClamp(float clamp) {
         float safeClamp = Math.max(0.25f, Math.min(clamp, 8.0f));
         userClamp = safeClamp;
-        clampHigh = userClamp;
+        updateClamp();
     }
 
     void setRadius(float radius) {
         this.radius = Math.max(0.25f, Math.min(radius, 4.0f));
+    }
+
+    void setSaturation(float saturation) {
+        this.saturation = Math.max(0.0f, Math.min(saturation, 4.0f));
     }
 
     void setHdrMode(boolean enabled) {
@@ -176,6 +185,11 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
             lumaWeightG = 0.7152f;
             lumaWeightB = 0.0722f;
         }
+        updateClamp();
+    }
+
+    private void updateClamp() {
+        clampHigh = userClamp;
     }
 
     void setVideoSize(int width, int height) {
@@ -302,6 +316,7 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
         textureHandle = GLES20.glGetUniformLocation(program, "uTexture");
         clampHandle = GLES20.glGetUniformLocation(program, "uClampHigh");
         lumaHandle = GLES20.glGetUniformLocation(program, "uLumaWeights");
+        saturationHandle = GLES20.glGetUniformLocation(program, "uSaturation");
 
         int[] textures = new int[1];
         GLES20.glGenTextures(1, textures, 0);
@@ -385,6 +400,9 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
         }
         if (lumaHandle >= 0) {
             GLES20.glUniform3f(lumaHandle, lumaWeightR, lumaWeightG, lumaWeightB);
+        }
+        if (saturationHandle >= 0) {
+            GLES20.glUniform1f(saturationHandle, saturation);
         }
 
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
