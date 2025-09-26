@@ -755,6 +755,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             return null;
         }
 
+        if (hdrContentActive) {
+            releaseSharpenRenderer();
+            return target;
+        }
+
         float requested = prefs.videoSharpenStrength / 50f;
         float amount = Math.max(0f, Math.min(requested, MAX_SHARPEN_AMOUNT));
         float clampValue = Math.max(0.5f, Math.min(prefs.videoSharpenClamp / 100f, 8.0f));
@@ -1763,7 +1768,13 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             hdrContentActive = enabled;
             if (sharpenRenderer != null) {
-                sharpenRenderer.setHdrMode(enabled);
+                if (enabled) {
+                    LimeLog.info("HDR content detected - disabling sharpening");
+                    releaseSharpenRenderer();
+                }
+                else {
+                    sharpenRenderer.setHdrMode(false);
+                }
             }
             if (currentHdrMetadata != null && (!enabled || hdrMetadata == null)) {
                 currentHdrMetadata = null;

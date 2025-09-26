@@ -50,33 +50,12 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
 
     private static final String FRAGMENT_SHADER =
             "#extension GL_OES_EGL_image_external : require\n" +
-            "precision highp float;\n" +
+            "precision mediump float;\n" +
             "uniform samplerExternalOES uTexture;\n" +
             "uniform float uSharpenAmount;\n" +
             "uniform vec2 uTexelStep;\n" +
             "uniform float uClampHigh;\n" +
             "uniform vec3 uLumaWeights;\n" +
-            "uniform float uIsHdr;\n" +
-            "const float PQ_M1 = 0.1593017578125;\n" +
-            "const float PQ_M2 = 78.84375;\n" +
-            "const float PQ_C1 = 0.8359375;\n" +
-            "const float PQ_C2 = 18.8515625;\n" +
-            "const float PQ_C3 = 18.6875;\n" +
-            "const float PQ_MAX_NITS = 10000.0;\n" +
-            "vec3 pqToLinear(vec3 v) {\n" +
-            "  vec3 vp = pow(max(v, vec3(0.0)), vec3(1.0 / PQ_M2));\n" +
-            "  vec3 num = max(vp - PQ_C1, vec3(0.0));\n" +
-            "  vec3 denom = PQ_C2 - PQ_C3 * vp;\n" +
-            "  vec3 res = pow(max(num / denom, vec3(0.0)), vec3(1.0 / PQ_M1));\n" +
-            "  return res / PQ_MAX_NITS;\n" +
-            "}\n" +
-            "vec3 linearToPq(vec3 v) {\n" +
-            "  vec3 scaled = clamp(v, 0.0, 1.0) * PQ_MAX_NITS;\n" +
-            "  vec3 vp = pow(max(scaled, vec3(0.0)), vec3(PQ_M1));\n" +
-            "  vec3 num = PQ_C1 + PQ_C2 * vp;\n" +
-            "  vec3 denom = 1.0 + PQ_C3 * vp;\n" +
-            "  return clamp(pow(num / denom, vec3(PQ_M2)), 0.0, 1.0);\n" +
-            "}\n" +
             "varying vec2 vTexCoord;\n" +
             "void main() {\n" +
             "  vec3 center = texture2D(uTexture, vTexCoord).rgb;\n" +
@@ -84,23 +63,17 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
             "  vec3 south = texture2D(uTexture, vTexCoord - vec2(0.0, uTexelStep.y)).rgb;\n" +
             "  vec3 east = texture2D(uTexture, vTexCoord + vec2(uTexelStep.x, 0.0)).rgb;\n" +
             "  vec3 west = texture2D(uTexture, vTexCoord - vec2(uTexelStep.x, 0.0)).rgb;\n" +
-            "  vec3 centerLin = mix(center, pqToLinear(center), vec3(uIsHdr));\n" +
-            "  vec3 northLin = mix(north, pqToLinear(north), vec3(uIsHdr));\n" +
-            "  vec3 southLin = mix(south, pqToLinear(south), vec3(uIsHdr));\n" +
-            "  vec3 eastLin = mix(east, pqToLinear(east), vec3(uIsHdr));\n" +
-            "  vec3 westLin = mix(west, pqToLinear(west), vec3(uIsHdr));\n" +
+            "  vec3 blur = (north + south + east + west) * 0.25;\n" +
             "  float amount = clamp(uSharpenAmount, 0.0, 4.0);\n" +
-            "  vec3 blur = (northLin + southLin + eastLin + westLin) * 0.25;\n" +
             "  float primary = min(amount, 1.0);\n" +
             "  float extra = max(amount - 1.0, 0.0);\n" +
-            "  vec3 detail = centerLin - blur;\n" +
+            "  vec3 detail = center - blur;\n" +
             "  float lumaDetail = dot(detail, uLumaWeights);\n" +
-            "  vec3 baseSharpen = centerLin + lumaDetail * uLumaWeights;\n" +
+            "  vec3 baseSharpen = center + lumaDetail * uLumaWeights;\n" +
             "  vec3 chromaResidual = detail - lumaDetail * uLumaWeights;\n" +
             "  vec3 amplified = clamp(baseSharpen + chromaResidual * extra, 0.0, uClampHigh);\n" +
-            "  vec3 mixed = clamp(mix(centerLin, amplified, primary), 0.0, uClampHigh);\n" +
-            "  vec3 encoded = mix(mixed, linearToPq(mixed), vec3(uIsHdr));\n" +
-            "  gl_FragColor = vec4(encoded, 1.0);\n" +
+            "  vec3 result = clamp(mix(center, amplified, primary), 0.0, uClampHigh);\n" +
+            "  gl_FragColor = vec4(result, 1.0);\n" +
             "}";
 
     private final HandlerThread glThread;
@@ -128,7 +101,6 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
     private int texelStepHandle;
     private int clampHandle;
     private int lumaHandle;
-    private int hdrFlagHandle;
 
     private volatile float sharpenAmount;
     private volatile boolean released;
@@ -136,7 +108,6 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
     private int pendingHeight;
     private float texelStepX;
     private float texelStepY;
-    private volatile boolean hdrMode;
     private volatile float clampHigh = 1.0f;
     private volatile float userClamp = 1.0f;
     private volatile float radius = 1.0f;
@@ -184,9 +155,9 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
     }
 
     void setUserClamp(float clamp) {
-        float safeClamp = Math.max(0.25f, Math.min(clamp, 16.0f));
+        float safeClamp = Math.max(0.25f, Math.min(clamp, 8.0f));
         userClamp = safeClamp;
-        updateClamp();
+        clampHigh = userClamp;
     }
 
     void setRadius(float radius) {
@@ -194,9 +165,8 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
     }
 
     void setHdrMode(boolean enabled) {
-        hdrMode = enabled;
-        updateClamp();
-        if (hdrMode) {
+        // HDR sharpening is disabled upstream; just adjust luminance weights
+        if (enabled) {
             lumaWeightR = 0.2627f;
             lumaWeightG = 0.6780f;
             lumaWeightB = 0.0593f;
@@ -205,15 +175,6 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
             lumaWeightR = 0.2126f;
             lumaWeightG = 0.7152f;
             lumaWeightB = 0.0722f;
-        }
-    }
-
-    private void updateClamp() {
-        if (hdrMode) {
-            clampHigh = Math.min(Math.max(userClamp * 8.0f, 1.0f), 16.0f);
-        }
-        else {
-            clampHigh = userClamp;
         }
     }
 
@@ -341,7 +302,6 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
         textureHandle = GLES20.glGetUniformLocation(program, "uTexture");
         clampHandle = GLES20.glGetUniformLocation(program, "uClampHigh");
         lumaHandle = GLES20.glGetUniformLocation(program, "uLumaWeights");
-        hdrFlagHandle = GLES20.glGetUniformLocation(program, "uIsHdr");
 
         int[] textures = new int[1];
         GLES20.glGenTextures(1, textures, 0);
@@ -416,8 +376,7 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
 
         GLES20.glUniformMatrix4fv(texMatrixHandle, 1, false, texMatrix, 0);
         GLES20.glUniform1f(sharpenHandle, sharpenAmount);
-        float currentRadius = radius;
-        GLES20.glUniform2f(texelStepHandle, texelStepX * currentRadius, texelStepY * currentRadius);
+        GLES20.glUniform2f(texelStepHandle, texelStepX * radius, texelStepY * radius);
         if (textureHandle >= 0) {
             GLES20.glUniform1i(textureHandle, 0);
         }
@@ -426,9 +385,6 @@ class SharpenRenderer implements SurfaceTexture.OnFrameAvailableListener {
         }
         if (lumaHandle >= 0) {
             GLES20.glUniform3f(lumaHandle, lumaWeightR, lumaWeightG, lumaWeightB);
-        }
-        if (hdrFlagHandle >= 0) {
-            GLES20.glUniform1f(hdrFlagHandle, hdrMode ? 1.0f : 0.0f);
         }
 
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
