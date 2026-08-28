@@ -396,6 +396,12 @@
             \n如果画面比例一样，可手动设置拉伸画面来充满全屏</string>
     <string name="title_custom_resolution">自定义分辨率</string>
     <string name="title_auto_orientation">自动屏幕方向</string>
+    <string name="title_app_orientation">应用与串流方向</string>
+    <string name="summary_app_orientation">选择应用和串流的旋转方向，不依赖设备传感器。</string>
+    <string name="orientation_auto">自动</string>
+    <string name="orientation_portrait">纵向 (Portrait)</string>
+    <string name="orientation_landscape">横向 (Landscape)</string>
+    <string name="orientation_reverse_landscape">反向横向 (Reverse Landscape)</string>
     <string name="summary_auto_orientation">串流画面将以启动时的设备旋转方向呈现。</string>
     <string name="title_joyconfix">兼容Switch JoyCon手柄</string>
     <string name="summary_joyconfix">如果你的JoyCon无法使用或识别按键有问题，可以尝试开启此功能。适配Android 10及以上</string>

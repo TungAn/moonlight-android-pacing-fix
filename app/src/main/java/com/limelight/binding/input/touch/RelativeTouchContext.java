@@ -18,6 +18,7 @@ public class RelativeTouchContext implements TouchContext {
     private boolean confirmedMove;
     private boolean confirmedDrag;
     private boolean confirmedScroll;
+    private boolean dragButtonDown;
     private double distanceMoved;
     private double xFactor, yFactor;
     private int pointerCount;
@@ -34,8 +35,8 @@ public class RelativeTouchContext implements TouchContext {
     private final Runnable dragTimerRunnable = new Runnable() {
         @Override
         public void run() {
-            // Check if someone already set move
-            if (confirmedMove) {
+            // Check if someone already started dragging
+            if (confirmedDrag) {
                 return;
             }
 
@@ -47,6 +48,7 @@ public class RelativeTouchContext implements TouchContext {
             // We haven't been cancelled before the timer expired so begin dragging
             confirmedDrag = true;
             conn.sendMouseButtonDown(getMouseButtonIndex());
+            dragButtonDown = true;
         }
     };
 
@@ -87,7 +89,6 @@ public class RelativeTouchContext implements TouchContext {
     private static final int TAP_MOVEMENT_THRESHOLD = 20;
     private static final int TAP_DISTANCE_THRESHOLD = 25;
     private static final int TAP_TIME_THRESHOLD = 250;
-    private static final int DRAG_TIME_THRESHOLD = 650;
 
     private static final int SCROLL_SPEED_FACTOR = 5;
 
@@ -158,7 +159,7 @@ public class RelativeTouchContext implements TouchContext {
         if (isNewFinger) {
             maxPointerCountInGesture = pointerCount;
             originalTouchTime = eventTime;
-            cancelled = confirmedDrag = confirmedMove = confirmedScroll = false;
+            cancelled = confirmedDrag = confirmedScroll = confirmedMove = dragButtonDown = false;
             distanceMoved = 0;
 
             if (actionIndex == 0) {
@@ -182,9 +183,9 @@ public class RelativeTouchContext implements TouchContext {
 
         byte buttonIndex = getMouseButtonIndex();
 
-        if (confirmedDrag) {
-            // Raise the button after a drag
+        if (dragButtonDown) {
             conn.sendMouseButtonUp(buttonIndex);
+            dragButtonDown = false;
         }
         else if (isTap(eventTime))
         {
@@ -201,7 +202,7 @@ public class RelativeTouchContext implements TouchContext {
 
     private void startDragTimer() {
         cancelDragTimer();
-        handler.postDelayed(dragTimerRunnable, DRAG_TIME_THRESHOLD);
+        handler.postDelayed(dragTimerRunnable, TAP_TIME_THRESHOLD);
     }
 
     private void cancelDragTimer() {
@@ -209,19 +210,16 @@ public class RelativeTouchContext implements TouchContext {
     }
 
     private void checkForConfirmedMove(int eventX, int eventY) {
-        // If we've already confirmed something, get out now
         if (confirmedMove || confirmedDrag) {
             return;
         }
 
-        // If it leaves the tap bounds before the drag time expires, it's a move.
         if (!isWithinTapBounds(eventX, eventY)) {
             confirmedMove = true;
             cancelDragTimer();
             return;
         }
 
-        // Check if we've exceeded the maximum distance moved
         distanceMoved += Math.sqrt(Math.pow(eventX - lastTouchX, 2) + Math.pow(eventY - lastTouchY, 2));
         if (distanceMoved >= TAP_DISTANCE_THRESHOLD) {
             confirmedMove = true;
@@ -309,9 +307,9 @@ public class RelativeTouchContext implements TouchContext {
         // Cancel the drag timer
         cancelDragTimer();
 
-        // If it was a confirmed drag, we'll need to raise the button now
-        if (confirmedDrag) {
+        if (dragButtonDown) {
             conn.sendMouseButtonUp(getMouseButtonIndex());
+            dragButtonDown = false;
         }
     }
 

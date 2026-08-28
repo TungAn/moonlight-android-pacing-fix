@@ -191,4 +191,78 @@
         <item>right</item>
     </string-array>
 
+    <string-array name="orientation_names">
+        <item>@string/orientation_auto</item>
+        <item>@string/orientation_portrait</item>
+        <item>@string/orientation_landscape</item>
+        <item>@string/orientation_reverse_landscape</item>
+    </string-array>
+    <string-array name="orientation_values" translatable="false">
+        <item>auto</item>
+        <item>portrait</item>
+        <item>landscape</item>
+        <item>reverse_landscape</item>
+    </string-array>
+
+    <string-array name="vulkan_frame_pacing_names">
+        <item>@string/vulkan_pacing_mailbox</item>
+        <item>@string/vulkan_pacing_fifo</item>
+        <item>@string/vulkan_pacing_raw_mailbox</item>
+        <item>@string/vulkan_pacing_immediate</item>
+        <item>@string/vulkan_pacing_shared_demand</item>
+        <item>@string/vulkan_pacing_direct_surface</item>
+    </string-array>
+    <string-array name="vulkan_frame_pacing_values" translatable="false">
+        <item>mailbox</item>
+        <item>fifo</item>
+        <item>raw_mailbox</item>
+        <item>immediate</item>
+        <item>shared_demand</item>
+        <item>direct_surface</item>
+    </string-array>
+
+    <string-array name="vulkan_frame_context_count_names">
+        <item>@string/vulkan_frame_context_count_1</item>
+        <item>@string/vulkan_frame_context_count_2</item>
+    </string-array>
+    <string-array name="vulkan_frame_context_count_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <string-array name="vulkan_lsfg_flow_scale_names">
+        <item>@string/vulkan_lsfg_flow_scale_auto</item>
+        <item>@string/vulkan_lsfg_flow_scale_half</item>
+        <item>@string/vulkan_lsfg_flow_scale_one</item>
+        <item>@string/vulkan_lsfg_flow_scale_two</item>
+    </string-array>
+    <string-array name="vulkan_lsfg_flow_scale_values" translatable="false">
+        <item>0</item>
+        <item>0.5</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <string-array name="vulkan_lsfg_presentation_mode_names">
+        <item>@string/vulkan_lsfg_presentation_fifo</item>
+        <item>@string/vulkan_lsfg_presentation_immediate</item>
+        <item>@string/vulkan_lsfg_presentation_raw_mailbox</item>
+    </string-array>
+    <string-array name="vulkan_lsfg_presentation_mode_values" translatable="false">
+        <item>fifo</item>
+        <item>immediate</item>
+        <item>raw_mailbox</item>
+    </string-array>
+
+    <string-array name="vulkan_sharpening_mode_names">
+        <item>@string/vulkan_sharpening_off</item>
+        <item>@string/vulkan_sharpening_cas</item>
+        <item>@string/vulkan_sharpening_rcas</item>
+    </string-array>
+    <string-array name="vulkan_sharpening_mode_values" translatable="false">
+        <item>off</item>
+        <item>cas</item>
+        <item>rcas</item>
+    </string-array>
+
 </resources>

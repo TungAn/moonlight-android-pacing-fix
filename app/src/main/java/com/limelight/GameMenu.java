@@ -6,17 +6,23 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.widget.ArrayAdapter;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import android.widget.TextView;
 import android.widget.Toast;
+
+import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.profiles.ProfilesManager;
 
 import com.limelight.binding.input.GameInputDevice;
 import com.limelight.binding.input.KeyboardTranslator;
 import com.limelight.nvstream.NvConnection;
 import com.limelight.nvstream.input.KeyboardPacket;
-import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.utils.KeyConfigHelper;
 import com.limelight.utils.KeyMapper;
 
@@ -59,6 +65,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
     private final NvConnection conn;
 
     private AlertDialog currentDialog;
+    private int menuBitrateKbps;
 
     public GameMenu(Game game, NvConnection conn) {
         this.game = game;
@@ -85,12 +92,13 @@ public class GameMenu implements Game.GameMenuCallbacks {
     }
 
     private void sendKeys(short[] keys) {
-        final byte[] modifier = {(byte) 0};
+        final byte[] modifier = { (byte) 0 };
 
         for (short key : keys) {
             conn.sendKeyboardInput(key, KeyboardPacket.KEY_DOWN, modifier[0], (byte) 0);
 
-            // Apply the modifier of the pressed key, e.g. CTRL first issues a CTRL event (without
+            // Apply the modifier of the pressed key, e.g. CTRL first issues a CTRL event
+            // (without
             // modifier) and then sends the following keys with the CTRL modifier applied
             modifier[0] |= getModifier(key);
         }
@@ -137,8 +145,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
         AlertDialog.Builder builder = new AlertDialog.Builder(game);
         builder.setTitle(title);
 
-        final ArrayAdapter<String> actions =
-                new ArrayAdapter<String>(game, android.R.layout.simple_list_item_1);
+        final ArrayAdapter<String> actions = new ArrayAdapter<String>(game, android.R.layout.simple_list_item_1);
 
         builder.setAdapter(actions, (dialog, which) -> {
             String label = actions.getItem(which);
@@ -181,74 +188,84 @@ public class GameMenu implements Game.GameMenuCallbacks {
     private void showSpecialKeysMenu() {
         List<MenuOption> options = new ArrayList<>();
 
-        if(!PreferenceConfiguration.readPreferences(game).disableDefaultExtraKeys){
+        if (!PreferenceConfiguration.readPreferences(game).disableDefaultExtraKeys) {
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_esc),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_ESCAPE})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_ESCAPE })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_f11),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_F11})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_F11 })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_alt_f4),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_F4})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_F4 })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_alt_enter),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_RETURN})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_RETURN })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_ctrl_v),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_V})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_V })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_win),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LWIN})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LWIN })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_win_d),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_D})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_D })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_win_g),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_G})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_G })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_ctrl_alt_tab),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_TAB})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LMENU,
+                            KeyboardTranslator.VK_TAB })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_shift_tab),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_TAB})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_TAB })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_win_shift_left),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_LEFT})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_LSHIFT,
+                            KeyboardTranslator.VK_LEFT })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_ctrl_alt_shift_q),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL,KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_Q})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LMENU,
+                            KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_Q })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_ctrl_alt_shift_f1),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL,KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_F1})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LMENU,
+                            KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_F1 })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_ctrl_alt_shift_f12),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL,KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_F12})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LMENU,
+                            KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_F12 })));
 
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_alt_b),
-                    () -> sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_B})));
+                    () -> sendKeys(new short[] { KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_LMENU,
+                            KeyboardTranslator.VK_B })));
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_win_x_u_s), () -> {
-                sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_X});
-                new Handler().postDelayed((() -> sendKeys(new short[]{KeyboardTranslator.VK_U, KeyboardTranslator.VK_S})), 200);
+                sendKeys(new short[] { KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_X });
+                new Handler().postDelayed(
+                        (() -> sendKeys(new short[] { KeyboardTranslator.VK_U, KeyboardTranslator.VK_S })), 200);
             }));
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_win_x_u_u), () -> {
-                sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_X});
-                new Handler().postDelayed((() -> sendKeys(new short[]{KeyboardTranslator.VK_U, KeyboardTranslator.VK_U})), 200);
+                sendKeys(new short[] { KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_X });
+                new Handler().postDelayed(
+                        (() -> sendKeys(new short[] { KeyboardTranslator.VK_U, KeyboardTranslator.VK_U })), 200);
             }));
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_win_x_u_r), () -> {
-                sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_X});
-                new Handler().postDelayed((() -> sendKeys(new short[]{KeyboardTranslator.VK_U, KeyboardTranslator.VK_R})), 200);
+                sendKeys(new short[] { KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_X });
+                new Handler().postDelayed(
+                        (() -> sendKeys(new short[] { KeyboardTranslator.VK_U, KeyboardTranslator.VK_R })), 200);
             }));
             options.add(new MenuOption(getString(R.string.game_menu_send_keys_win_x_u_i), () -> {
-                sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_X});
-                new Handler().postDelayed((() -> sendKeys(new short[]{KeyboardTranslator.VK_U, KeyboardTranslator.VK_I})), 200);
+                sendKeys(new short[] { KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_X });
+                new Handler().postDelayed(
+                        (() -> sendKeys(new short[] { KeyboardTranslator.VK_U, KeyboardTranslator.VK_I })), 200);
             }));
         }
 
         // Import custom shortcuts
         SharedPreferences preferences = game.getSharedPreferences(PREF_NAME, Activity.MODE_PRIVATE);
-        String value = preferences.getString(KEY_NAME,"");
+        String value = preferences.getString(KEY_NAME, "");
 
-        if(!TextUtils.isEmpty(value)){
+        if (!TextUtils.isEmpty(value)) {
             try {
                 KeyConfigHelper.ShortcutFile shortcutFile = KeyConfigHelper.parseShortcutFile(value);
                 if (shortcutFile != null && shortcutFile.data != null && !shortcutFile.data.isEmpty()) {
@@ -261,12 +278,12 @@ public class GameMenu implements Game.GameMenuCallbacks {
                             String code = keys.get(i);
                             int keycode;
 
-                            if (code.startsWith("0x")) {               // literal hex value
+                            if (code.startsWith("0x")) { // literal hex value
                                 keycode = Integer.parseInt(code.substring(2), 16);
-                            } else if (code.startsWith("VK_")) {       // symbolic constant in KeyMapper
+                            } else if (code.startsWith("VK_")) { // symbolic constant in KeyMapper
                                 Field field = KeyMapper.class.getDeclaredField(code);
                                 keycode = field.getInt(null);
-                            } else {                                   // unsupported
+                            } else { // unsupported
                                 throw new IllegalArgumentException("Unknown key code: " + code);
                             }
                             keyCodes[i] = (short) keycode;
@@ -279,7 +296,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 }
             } catch (Exception e) {
                 e.printStackTrace();
-                Toast.makeText(game,getString(R.string.wrong_import_format),Toast.LENGTH_SHORT).show();
+                Toast.makeText(game, getString(R.string.wrong_import_format), Toast.LENGTH_SHORT).show();
             }
         }
         options.add(new MenuOption(getString(R.string.game_menu_cancel), null));
@@ -310,7 +327,8 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 game::showHidekeyBoardLayoutController));
 
         options.add(new MenuOption(getString(R.string.game_menu_task_manager), true,
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_ESCAPE})));
+                () -> sendKeys(new short[] { KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LSHIFT,
+                        KeyboardTranslator.VK_ESCAPE })));
 
         options.add(new MenuOption(getString(R.string.game_menu_send_keys), true, this::showSpecialKeysMenu));
 
@@ -333,19 +351,64 @@ public class GameMenu implements Game.GameMenuCallbacks {
         for (String str : serverCmds) {
             final int finalI = index.getAndIncrement();
             options.add(new MenuOption("> " + str, true, () -> game.sendExecServerCmd(finalI)));
-        };
+        }
+        ;
 
         options.add(new MenuOption(getString(R.string.game_menu_cancel), null));
 
         showMenuDialog(getString(R.string.game_menu_server_cmd), options.toArray(new MenuOption[options.size()]));
     }
 
+    private void showBitrateSlider() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(game);
+        builder.setTitle("Bitrate");
+
+        LinearLayout layout = new LinearLayout(game);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(48, 24, 48, 24);
+
+        TextView label = new TextView(game);
+        label.setText(String.valueOf(menuBitrateKbps / 1000) + " Mbps");
+        label.setTextSize(18);
+        label.setGravity(Gravity.CENTER);
+
+        SeekBar seek = new SeekBar(game);
+        seek.setMax(300000 - 500);
+        seek.setProgress(menuBitrateKbps - 500);
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                label.setText(String.valueOf((progress + 500) / 1000) + " Mbps");
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+
+        layout.addView(label);
+        layout.addView(seek);
+
+        builder.setView(layout);
+        builder.setPositiveButton("Apply", (di, i) -> {
+            int kbps = seek.getProgress() + 500;
+            ProfilesManager.getInstance().getOverlayingSharedPreferences(game)
+                    .edit().putInt("seekbar_bitrate_kbps", kbps).apply();
+            menuBitrateKbps = kbps;
+            game.reconnectWithNewBitrate(kbps);
+        });
+        builder.setNegativeButton("Cancel", null);
+        builder.show();
+    }
+
     public void showMenu(GameInputDevice device) {
+        menuBitrateKbps = PreferenceConfiguration.readPreferences(game).bitrate;
+
         List<MenuOption> options = new ArrayList<>();
 
         options.add(new MenuOption(getString(R.string.game_menu_disconnect), game::disconnect));
 
         options.add(new MenuOption(getString(R.string.game_menu_quit_session), game::quit));
+
+        options.add(new MenuOption(getString(R.string.game_menu_adjust_bitrate), this::showBitrateSlider));
 
         options.add(new MenuOption(getString(R.string.game_menu_upload_clipboard), true,
                 () -> game.sendClipboard(true)));
@@ -372,7 +435,10 @@ public class GameMenu implements Game.GameMenuCallbacks {
         options.add(new MenuOption(getString(R.string.game_menu_toggle_keyboard), true,
                 game::toggleKeyboard));
 
-        options.add(new MenuOption(getString(game.isZoomModeEnabled() ? R.string.game_menu_disable_zoom_mode : R.string.game_menu_enable_zoom_mode), true,
+        options.add(new MenuOption(
+                getString(game.isZoomModeEnabled() ? R.string.game_menu_disable_zoom_mode
+                        : R.string.game_menu_enable_zoom_mode),
+                true,
                 game::toggleZoomMode));
 
         options.add(new MenuOption(getString(R.string.game_menu_rotate_screen), true,

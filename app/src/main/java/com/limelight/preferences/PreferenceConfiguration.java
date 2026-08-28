@@ -49,10 +49,6 @@ public class PreferenceConfiguration {
     private static final String USE_VIRTUAL_DISPLAY_PREF_STRING = "checkbox_use_virtual_display";
     private static final String AUTO_INVERT_VIDEO_RESOLUTION_PREF_STRING = "checkbox_auto_invert_video_resolution";
     private static final String RESOLUTION_SCALE_FACTOR_PREF_STRING = "seekbar_resolution_scale_factor";
-    private static final String VIDEO_SHARPEN_STRENGTH_PREF_STRING = "seekbar_video_sharpen_strength";
-    private static final String VIDEO_SHARPEN_CLAMP_PREF_STRING = "seekbar_video_sharpen_clamp";
-    private static final String VIDEO_SHARPEN_RADIUS_PREF_STRING = "seekbar_video_sharpen_radius";
-    private static final String VIDEO_SATURATION_PREF_STRING = "seekbar_video_saturation";
     private static final String RESUME_WITHOUT_CONFIRM_PREF_STRING = "checkbox_resume_without_confirm";
     private static final String VIDEO_SCALE_MODE_PREF_STRING = "list_video_scale_mode";
     private static final String SOPS_PREF_STRING = "checkbox_enable_sops";
@@ -84,7 +80,8 @@ public class PreferenceConfiguration {
     private static final String VIBRATE_FALLBACK_PREF_STRING = "checkbox_vibrate_fallback";
     private static final String VIBRATE_FALLBACK_STRENGTH_PREF_STRING = "seekbar_vibrate_fallback_strength";
     private static final String FLIP_FACE_BUTTONS_PREF_STRING = "checkbox_flip_face_buttons";
-//    static final String TOUCHSCREEN_TRACKPAD_PREF_STRING = "checkbox_touchscreen_trackpad";
+    // static final String TOUCHSCREEN_TRACKPAD_PREF_STRING =
+    // "checkbox_touchscreen_trackpad";
     private static final String LATENCY_TOAST_PREF_STRING = "checkbox_enable_post_stream_toast";
     private static final String FRAME_PACING_PREF_STRING = "frame_pacing";
     private static final String ABSOLUTE_MOUSE_MODE_PREF_STRING = "checkbox_absolute_mouse_mode";
@@ -95,6 +92,22 @@ public class PreferenceConfiguration {
     private static final String GAMEPAD_MOTION_SENSORS_PREF_STRING = "checkbox_gamepad_motion_sensors";
     private static final String GAMEPAD_MOTION_FALLBACK_PREF_STRING = "checkbox_gamepad_motion_fallback";
     private static final String FORCE_MOTION_SENSORS_FALLBACK_PREF_STRING = "checkbox_force_device_motion";
+    private static final String ENABLE_VULKAN_PREF_STRING = "checkbox_enable_vulkan";
+    private static final String VULKAN_FRAME_PACING_PREF_STRING = "list_vulkan_frame_pacing";
+    private static final String VULKAN_FRAME_CONTEXT_COUNT_PREF_STRING = "list_vulkan_frame_context_count";
+    private static final String ENABLE_VULKAN_FSR_UPSCALING_PREF_STRING = "checkbox_enable_vulkan_fsr_upscaling";
+    private static final String VULKAN_SHARPENING_MODE_PREF_STRING = "list_vulkan_sharpening_mode";
+    private static final String VULKAN_SHARPENING_STRENGTH_PREF_STRING = "seekbar_vulkan_sharpening_strength";
+    private static final String ENABLE_VULKAN_COLOR_POST_PROCESSING_PREF_STRING = "checkbox_enable_vulkan_color_post_processing";
+    private static final String VULKAN_HDR_CONVERSION_MODE_PREF_STRING = "list_vulkan_hdr_conversion_mode";
+    private static final String LEGACY_ENABLE_VULKAN_HDR_CONVERSION_PREF_STRING = "checkbox_enable_vulkan_hdr_conversion";
+    private static final String VULKAN_COLOR_SATURATION_PREF_STRING = "seekbar_vulkan_color_saturation";
+    private static final String VULKAN_COLOR_VIBRANCE_PREF_STRING = "seekbar_vulkan_color_vibrance";
+    public static final String ENABLE_VULKAN_LSFG_PREF_STRING = "checkbox_enable_vulkan_lsfg";
+    private static final String VULKAN_LSFG_FLOW_SCALE_PREF_STRING = "list_vulkan_lsfg_flow_scale";
+    private static final String VULKAN_LSFG_PERFORMANCE_MODE_PREF_STRING = "checkbox_vulkan_lsfg_performance_mode";
+    private static final String VULKAN_LSFG_PRESENTATION_MODE_PREF_STRING = "list_vulkan_lsfg_presentation_mode";
+    private static final String ENABLE_ASYNC_DECODER_CALLBACKS_PREF_STRING = "checkbox_enable_async_decoder_callbacks";
 
     private static final String LIST_ONSCREEN_KEYBOARD_ALIGN_MODE = "list_onscreen_keyboard_align_mode";
 
@@ -115,18 +128,18 @@ public class PreferenceConfiguration {
 
     private static final String CHECKBOX_SHOW_OVERLAY_ZOOM_TOGGLE_BUTTON = "checkbox_show_overlay_zoom_toggle_button";
 
-    //竖屏模式
+    // 竖屏模式
     private static final String CHECKBOX_AUTO_ORIENTATION = "checkbox_auto_orientation";
-    //屏幕特殊按键
+    // 屏幕特殊按键
     private static final String CHECKBOX_ENABLE_KEYBOARD = "checkbox_enable_keyboard";
 
-    //屏幕特殊按键 震动
+    // 屏幕特殊按键 震动
     private static final String CHECKBOX_ENABLE_KEYBOARD_VIBRATE = "checkbox_vibrate_keyboard";
 
-    //自动摇杆
+    // 自动摇杆
     private static final String CHECKBOX_CHECKBOX_ENABLE_ANALOG_STICK_NEW = "checkbox_enable_analog_stick_new";
 
-    //触控屏幕灵敏度
+    // 触控屏幕灵敏度
     private static final String SEEKBAR_TOUCH_SENSITIVITY = "seekbar_touch_sensitivity_opacity_x";
     private static final String SEEKBAR_TRACKPAD_SENSITIVITY_X = "seekbar_trackpad_sensitivity_x";
     private static final String SEEKBAR_TRACKPAD_SENSITIVITY_Y = "seekbar_trackpad_sensitivity_y";
@@ -135,6 +148,7 @@ public class PreferenceConfiguration {
     private static final String CHECKBOX_TRACKPAD_SWAP_AXIS = "checkbox_trackpad_swap_axis";
 
     private static final String CHECKBOX_ENABLE_COMMIT_TEXT = "checkbox_enable_commit_text";
+    private static final String APP_ORIENTATION_PREF_STRING = "list_app_orientation";
 
     static final String DEFAULT_RESOLUTION = "1280x720";
     static final String DEFAULT_FPS = "60";
@@ -144,10 +158,6 @@ public class PreferenceConfiguration {
     private static final String DEFAULT_VIDEO_SCALE_MODE = "fit";
     private static final boolean DEFAULT_AUTO_INVERT_VIDEO_RESOLUTION = true;
     private static final int DEFAULT_RESOLUTION_SCALE_FACTOR = 100;
-    private static final int DEFAULT_VIDEO_SHARPEN_STRENGTH = 0;
-    private static final int DEFAULT_VIDEO_SHARPEN_CLAMP = 100;
-    private static final int DEFAULT_VIDEO_SHARPEN_RADIUS = 100;
-    private static final int DEFAULT_VIDEO_SATURATION = 100;
     private static final boolean DEFAULT_RESUME_WITHOUT_CONFIRM = false;
     private static final boolean DEFAULT_SOPS = true;
     private static final boolean DEFAULT_DISABLE_TOASTS = false;
@@ -207,6 +217,39 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_ENABLE_COMMIT_TEXT = false;
     private static final String DEFAULT_ONSCREEN_KEYBOARD_ALIGN_MODE = "center";
     private static final boolean DEFAULT_SHOW_OVERLAY_TOGGLE_BUTTON = false;
+    private static final String DEFAULT_APP_ORIENTATION = "auto";
+    private static final boolean DEFAULT_ENABLE_VULKAN = false;
+    private static final String DEFAULT_VULKAN_FRAME_PACING = "mailbox";
+    private static final String DEFAULT_VULKAN_FRAME_CONTEXT_COUNT = "1";
+    private static final boolean DEFAULT_ENABLE_VULKAN_FSR_UPSCALING = false;
+    private static final String DEFAULT_VULKAN_SHARPENING_MODE = "off";
+    private static final int DEFAULT_VULKAN_SHARPENING_STRENGTH = 50;
+    private static final boolean DEFAULT_ENABLE_VULKAN_COLOR_POST_PROCESSING = false;
+    private static final String DEFAULT_VULKAN_HDR_CONVERSION_MODE = "off";
+    private static final int DEFAULT_VULKAN_COLOR_SATURATION = 100;
+    private static final int DEFAULT_VULKAN_COLOR_VIBRANCE = 0;
+    private static final boolean DEFAULT_ENABLE_VULKAN_LSFG = false;
+    private static final String DEFAULT_VULKAN_LSFG_FLOW_SCALE = "0";
+    private static final boolean DEFAULT_VULKAN_LSFG_PERFORMANCE_MODE = true;
+    private static final String DEFAULT_VULKAN_LSFG_PRESENTATION_MODE = "fifo";
+    private static final boolean DEFAULT_ENABLE_ASYNC_DECODER_CALLBACKS = true;
+
+    public static final int VULKAN_FRAME_PACING_MAILBOX = 0;
+    public static final int VULKAN_FRAME_PACING_FIFO = 1;
+    public static final int VULKAN_FRAME_PACING_RAW_MAILBOX = 2;
+    public static final int VULKAN_FRAME_PACING_SHARED_DEMAND = 3;
+    public static final int VULKAN_FRAME_PACING_DIRECT_SURFACE = 4;
+    public static final int VULKAN_FRAME_PACING_IMMEDIATE = 5;
+    public static final int VULKAN_LSFG_PRESENTATION_FIFO = 1;
+    public static final int VULKAN_LSFG_PRESENTATION_RAW_MAILBOX = 2;
+    public static final int VULKAN_LSFG_PRESENTATION_IMMEDIATE = 5;
+    public static final int VULKAN_SHARPENING_OFF = 0;
+    public static final int VULKAN_SHARPENING_CAS = 1;
+    public static final int VULKAN_SHARPENING_RCAS = 2;
+    public static final int VULKAN_HDR_CONVERSION_OFF = 0;
+    public static final int VULKAN_HDR_CONVERSION_ORIGINAL = 1;
+    public static final int VULKAN_HDR_CONVERSION_MEDIUM = 2;
+    public static final int VULKAN_HDR_CONVERSION_LIGHTWEIGHT = 3;
 
     private static final boolean DEFAULT_REMEMBER_ZOOM_PAN = false;
     private static final float DEFAULT_ZOOM_SCALE = 1.0f;
@@ -227,7 +270,7 @@ public class PreferenceConfiguration {
 
     public int width, height, bitrate;
     public float fps;
-//    public String customBitrate;
+    // public String customBitrate;
     public boolean enableUltraLowLatency;
     public String customResolution;
     public String customRefreshRate;
@@ -261,7 +304,7 @@ public class PreferenceConfiguration {
     public boolean enablePip;
     public boolean enablePerfOverlay;
     public boolean enablePerfLogging;
-    //简化版性能信息
+    // 简化版性能信息
     public boolean enablePerfOverlayLite;
 
     public boolean enablePerfOverlayLiteDialog;
@@ -272,59 +315,70 @@ public class PreferenceConfiguration {
     public boolean enableBackMenu;
     public boolean enableFloatingButton;
     public boolean showOverlayZoomToggleButton;
+    public boolean enableVulkan;
+    public int vulkanFramePacing;
+    public int vulkanFrameContextCount;
+    public boolean enableVulkanFsrUpscaling;
+    public int vulkanSharpeningMode;
+    public float vulkanSharpeningStrength;
+    public boolean enableVulkanColorPostProcessing;
+    public int vulkanHdrConversionMode;
+    public float vulkanColorSaturation;
+    public float vulkanColorVibrance;
+    public boolean enableVulkanLsfg;
+    public float vulkanLsfgFlowScale;
+    public boolean vulkanLsfgPerformanceMode;
+    public int vulkanLsfgPresentationMode;
+    public boolean enableAsyncDecoderCallbacks;
 
-    //Invert video width/height
+    // Invert video width/height
     public boolean autoInvertVideoResolution;
     public int resolutionScaleFactor;
-    public int videoSharpenClamp;
-    public int videoSharpenRadius;
-    public int videoSharpenStrength;
-    public int videoSaturation;
     public boolean resumeWithoutConfirm;
-    //竖屏模式
+    // 竖屏模式
     public boolean autoOrientation;
-    //虚拟屏幕键盘按键
+    // 虚拟屏幕键盘按键
     public boolean enableKeyboard;
-    //修复JoyCon十字键
+    // 修复JoyCon十字键
     public boolean enableJoyConFix;
 
-    //自由摇杆啊
+    // 自由摇杆啊
     public boolean enableNewAnalogStick;
 
     public boolean enableExDisplay;
 
-    //串流画面顶部居中显示
+    // 串流画面顶部居中显示
     public boolean alignDisplayTopCenter;
 
-    //触控屏幕灵敏度
+    // 触控屏幕灵敏度
     public int touchSensitivityX;
     public int touchSensitivityY;
-    //超出边界自动回中心点
+    // 超出边界自动回中心点
     public boolean touchSensitivityRotationAuto;
 
-    //触控灵敏度调节范围
+    // 触控灵敏度调节范围
     public boolean touchSensitivityGlobal;
 
-    //多点触控灵敏度调节
+    // 多点触控灵敏度调节
     public boolean enableTouchSensitivity;
 
-    //触控板模式灵敏度
+    // 触控板模式灵敏度
     public int touchPadSensitivity;
 
     public int touchPadYSensitity;
 
-    //多点触控模式
+    // 多点触控模式
     public boolean enableMultiTouchScreen;
 
-    //物理光标捕获
+    // 物理光标捕获
     public boolean enableMouseLocalCursor;
 
     public boolean enableMultiTouchGestures;
 
-    //禁用内置的特殊指令
+    // 禁用内置的特殊指令
     public boolean disableDefaultExtraKeys;
 
-    //强制使用设备自身的震动马达
+    // 强制使用设备自身的震动马达
     public boolean enableDeviceRumble;
 
     // Enable forwarding of commitText from soft keyboard
@@ -334,10 +388,10 @@ public class PreferenceConfiguration {
 
     public boolean enableKeyboardSquare;
 
-    //官方虚拟按钮风格
+    // 官方虚拟按钮风格
     public boolean enableOnScreenStyleOfficial;
 
-    //自由摇杆背景透明度
+    // 自由摇杆背景透明度
     public int enableNewAnalogStickOpacity;
 
     public int trackpadSensitivityX;
@@ -365,12 +419,12 @@ public class PreferenceConfiguration {
     public boolean gamepadTouchpadAsMouse;
     public boolean gamepadMotionSensorsFallbackToDevice;
     public boolean forceMotionSensorsFallbackToDevice;
+    public String appOrientation;
 
     public boolean rememberZoomPan;
     public float zoomScale;
     public float panOffsetX;
     public float panOffsetY;
-
     private static final String CHECKBOX_REMEMBER_ZOOM_PAN = "checkbox_remember_zoom_pan";
     private static final String NUMBER_ZOOM_SCALE = "number_zoom_scale";
     private static final String NUMBER_PAN_OFFSET_X = "number_pan_offset_x";
@@ -380,27 +434,23 @@ public class PreferenceConfiguration {
         // It's not a native resolution if it matches an existing resolution option
         if (width == 640 && height == 360) {
             return false;
-        }
-        else if (width == 854 && height == 480) {
+        } else if (width == 854 && height == 480) {
             return false;
-        }
-        else if (width == 1280 && height == 720) {
+        } else if (width == 1280 && height == 720) {
             return false;
-        }
-        else if (width == 1920 && height == 1080) {
+        } else if (width == 1920 && height == 1080) {
             return false;
-        }
-        else if (width == 2560 && height == 1440) {
+        } else if (width == 2560 && height == 1440) {
             return false;
-        }
-        else if (width == 3840 && height == 2160) {
+        } else if (width == 3840 && height == 2160) {
             return false;
         }
 
         return true;
     }
 
-    // If we have a screen that has semi-square dimensions, we may want to change our behavior
+    // If we have a screen that has semi-square dimensions, we may want to change
+    // our behavior
     // to allow any orientation and vertical+horizontal resolutions.
     public static boolean isSquarishScreen(int width, int height) {
         float longDim = Math.max(width, height);
@@ -416,8 +466,7 @@ public class PreferenceConfiguration {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             width = display.getMode().getPhysicalWidth();
             height = display.getMode().getPhysicalHeight();
-        }
-        else {
+        } else {
             width = display.getWidth();
             height = display.getHeight();
         }
@@ -428,23 +477,17 @@ public class PreferenceConfiguration {
     private static String convertFromLegacyResolutionString(String resString) {
         if (resString.equalsIgnoreCase("360p")) {
             return RES_360P;
-        }
-        else if (resString.equalsIgnoreCase("480p")) {
+        } else if (resString.equalsIgnoreCase("480p")) {
             return RES_480P;
-        }
-        else if (resString.equalsIgnoreCase("720p")) {
+        } else if (resString.equalsIgnoreCase("720p")) {
             return RES_720P;
-        }
-        else if (resString.equalsIgnoreCase("1080p")) {
+        } else if (resString.equalsIgnoreCase("1080p")) {
             return RES_1080P;
-        }
-        else if (resString.equalsIgnoreCase("1440p")) {
+        } else if (resString.equalsIgnoreCase("1440p")) {
             return RES_1440P;
-        }
-        else if (resString.equalsIgnoreCase("4K")) {
+        } else if (resString.equalsIgnoreCase("4K")) {
             return RES_4K;
-        }
-        else {
+        } else {
             // Should be unreachable
             return RES_720P;
         }
@@ -491,52 +534,52 @@ public class PreferenceConfiguration {
         // TODO: Collect some empirical data to see if these defaults make sense.
         // We're just using the values that the Shield used, as we have for years.
         int[] pixelVals = {
-            640 * 360,
-            854 * 480,
-            1280 * 720,
-            1920 * 1080,
-            2560 * 1440,
-            3840 * 2160,
-            -1,
+                640 * 360,
+                854 * 480,
+                1280 * 720,
+                1920 * 1080,
+                2560 * 1440,
+                3840 * 2160,
+                -1,
         };
         int[] factorVals = {
-            1,
-            2,
-            5,
-            10,
-            20,
-            40,
-            -1
+                1,
+                2,
+                5,
+                10,
+                20,
+                40,
+                -1
         };
 
-        // Calculate the resolution factor by linear interpolation of the resolution table
+        // Calculate the resolution factor by linear interpolation of the resolution
+        // table
         float resolutionFactor;
         int pixels = width * height;
-        for (int i = 0; ; i++) {
+        for (int i = 0;; i++) {
             if (pixels == pixelVals[i]) {
                 // We can bail immediately for exact matches
                 resolutionFactor = factorVals[i];
                 break;
-            }
-            else if (pixels < pixelVals[i]) {
+            } else if (pixels < pixelVals[i]) {
                 if (i == 0) {
                     // Never go below the lowest resolution entry
                     resolutionFactor = factorVals[i];
-                }
-                else {
-                    // Interpolate between the entry greater than the chosen resolution (i) and the entry less than the chosen resolution (i-1)
-                    resolutionFactor = ((float)(pixels - pixelVals[i-1]) / (pixelVals[i] - pixelVals[i-1])) * (factorVals[i] - factorVals[i-1]) + factorVals[i-1];
+                } else {
+                    // Interpolate between the entry greater than the chosen resolution (i) and the
+                    // entry less than the chosen resolution (i-1)
+                    resolutionFactor = ((float) (pixels - pixelVals[i - 1]) / (pixelVals[i] - pixelVals[i - 1]))
+                            * (factorVals[i] - factorVals[i - 1]) + factorVals[i - 1];
                 }
                 break;
-            }
-            else if (pixelVals[i] == -1) {
+            } else if (pixelVals[i] == -1) {
                 // Never go above the highest resolution entry
-                resolutionFactor = factorVals[i-1];
+                resolutionFactor = factorVals[i - 1];
                 break;
             }
         }
 
-        return (int)Math.round(resolutionFactor * frameRateFactor) * 1000;
+        return (int) Math.round(resolutionFactor * frameRateFactor) * 1000;
     }
 
     public static boolean getDefaultSmallMode(Context context) {
@@ -572,17 +615,13 @@ public class PreferenceConfiguration {
         String str = prefs.getString(VIDEO_FORMAT_PREF_STRING, DEFAULT_VIDEO_FORMAT);
         if (str.equals("auto")) {
             return FormatOption.AUTO;
-        }
-        else if (str.equals("forceav1")) {
+        } else if (str.equals("forceav1")) {
             return FormatOption.FORCE_AV1;
-        }
-        else if (str.equals("forceh265")) {
+        } else if (str.equals("forceh265")) {
             return FormatOption.FORCE_HEVC;
-        }
-        else if (str.equals("neverh265")) {
+        } else if (str.equals("neverh265")) {
             return FormatOption.FORCE_H264;
-        }
-        else {
+        } else {
             // Should never get here
             return FormatOption.AUTO;
         }
@@ -594,14 +633,11 @@ public class PreferenceConfiguration {
         String str = prefs.getString(VIDEO_SCALE_MODE_PREF_STRING, DEFAULT_VIDEO_SCALE_MODE);
         if (str.equals("fit")) {
             return ScaleMode.FIT;
-        }
-        else if (str.equals("fill")) {
+        } else if (str.equals("fill")) {
             return ScaleMode.FILL;
-        }
-        else if (str.equals("stretch")) {
+        } else if (str.equals("stretch")) {
             return ScaleMode.STRETCH;
-        }
-        else {
+        } else {
             // Should never get here
             return ScaleMode.FIT;
         }
@@ -610,6 +646,10 @@ public class PreferenceConfiguration {
     public static String getSelectedFramePacingName(Context context) {
         SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
         return prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING);
+    }
+
+    private static float clampFloat(float value, float minValue, float maxValue) {
+        return Math.max(minValue, Math.min(value, maxValue));
     }
 
     private static int getFramePacingValue(Context context) {
@@ -627,17 +667,13 @@ public class PreferenceConfiguration {
         String str = prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING);
         if (str.equals("latency")) {
             return FRAME_PACING_MIN_LATENCY;
-        }
-        else if (str.equals("balanced")) {
+        } else if (str.equals("balanced")) {
             return FRAME_PACING_BALANCED;
-        }
-        else if (str.equals("cap-fps")) {
+        } else if (str.equals("cap-fps")) {
             return FRAME_PACING_CAP_FPS;
-        }
-        else if (str.equals("smoothness")) {
+        } else if (str.equals("smoothness")) {
             return FRAME_PACING_MAX_SMOOTHNESS;
-        }
-        else {
+        } else {
             // Should never get here
             return FRAME_PACING_MIN_LATENCY;
         }
@@ -649,17 +685,16 @@ public class PreferenceConfiguration {
         String str = prefs.getString(ANALOG_SCROLLING_PREF_STRING, DEFAULT_ANALOG_STICK_FOR_SCROLLING);
         if (str.equals("right")) {
             return AnalogStickForScrolling.RIGHT;
-        }
-        else if (str.equals("left")) {
+        } else if (str.equals("left")) {
             return AnalogStickForScrolling.LEFT;
-        }
-        else {
+        } else {
             return AnalogStickForScrolling.NONE;
         }
     }
 
     public static void resetStreamingSettings(Context context) {
-        // We consider resolution, FPS, bitrate, HDR, and video format as "streaming settings" here
+        // We consider resolution, FPS, bitrate, HDR, and video format as "streaming
+        // settings" here
         SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
         prefs.edit()
                 .remove(BITRATE_PREF_STRING)
@@ -674,11 +709,13 @@ public class PreferenceConfiguration {
                 .apply();
     }
 
-//    public static void completeLanguagePreferenceMigration(Context context) {
-//        // Put our language option back to default which tells us that we've already migrated it
-//        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-//        prefs.edit().putString(LANGUAGE_PREF_STRING, DEFAULT_LANGUAGE).apply();
-//    }
+    // public static void completeLanguagePreferenceMigration(Context context) {
+    // // Put our language option back to default which tells us that we've already
+    // migrated it
+    // SharedPreferences prefs =
+    // PreferenceManager.getDefaultSharedPreferences(context);
+    // prefs.edit().putString(LANGUAGE_PREF_STRING, DEFAULT_LANGUAGE).apply();
+    // }
 
     public static boolean isShieldAtvFirmwareWithBrokenHdr() {
         // This particular Shield TV firmware crashes when using HDR
@@ -713,43 +750,35 @@ public class PreferenceConfiguration {
                 config.width = 640;
                 config.height = 360;
                 config.fps = 30;
-            }
-            else if (str.equals("360p60")) {
+            } else if (str.equals("360p60")) {
                 config.width = 640;
                 config.height = 360;
                 config.fps = 60;
-            }
-            else if (str.equals("720p30")) {
+            } else if (str.equals("720p30")) {
                 config.width = 1280;
                 config.height = 720;
                 config.fps = 30;
-            }
-            else if (str.equals("720p60")) {
+            } else if (str.equals("720p60")) {
                 config.width = 1280;
                 config.height = 720;
                 config.fps = 60;
-            }
-            else if (str.equals("1080p30")) {
+            } else if (str.equals("1080p30")) {
                 config.width = 1920;
                 config.height = 1080;
                 config.fps = 30;
-            }
-            else if (str.equals("1080p60")) {
+            } else if (str.equals("1080p60")) {
                 config.width = 1920;
                 config.height = 1080;
                 config.fps = 60;
-            }
-            else if (str.equals("4K30")) {
+            } else if (str.equals("4K30")) {
                 config.width = 3840;
                 config.height = 2160;
                 config.fps = 30;
-            }
-            else if (str.equals("4K60")) {
+            } else if (str.equals("4K60")) {
                 config.width = 3840;
                 config.height = 2160;
                 config.fps = 60;
-            }
-            else {
+            } else {
                 // Should never get here
                 config.width = 1280;
                 config.height = 720;
@@ -759,10 +788,9 @@ public class PreferenceConfiguration {
             prefs.edit()
                     .remove(LEGACY_RES_FPS_PREF_STRING)
                     .putString(RESOLUTION_PREF_STRING, getResolutionString(config.width, config.height))
-                    .putString(FPS_PREF_STRING, ""+config.fps)
+                    .putString(FPS_PREF_STRING, "" + config.fps)
                     .apply();
-        }
-        else {
+        } else {
             // Use the new preference location
             String resStr = prefs.getString(RESOLUTION_PREF_STRING, PreferenceConfiguration.DEFAULT_RESOLUTION);
 
@@ -794,21 +822,26 @@ public class PreferenceConfiguration {
         }
 
         if (!prefs.contains(SMALL_ICONS_PREF_STRING)) {
-            // We need to write small icon mode's default to disk for the settings page to display
+            // We need to write small icon mode's default to disk for the settings page to
+            // display
             // the current state of the option properly
             prefs.edit().putBoolean(SMALL_ICONS_PREF_STRING, getDefaultSmallMode(context)).apply();
         }
 
         if (!prefs.contains(GAMEPAD_MOTION_SENSORS_PREF_STRING) && Build.VERSION.SDK_INT == Build.VERSION_CODES.S) {
-            // Android 12 has a nasty bug that causes crashes when the app touches the InputDevice's
-            // associated InputDeviceSensorManager (just calling getSensorManager() is enough).
-            // As a workaround, we will override the default value for the gamepad motion sensor
+            // Android 12 has a nasty bug that causes crashes when the app touches the
+            // InputDevice's
+            // associated InputDeviceSensorManager (just calling getSensorManager() is
+            // enough).
+            // As a workaround, we will override the default value for the gamepad motion
+            // sensor
             // option to disabled on Android 12 to reduce the impact of this bug.
             // https://cs.android.com/android/_/android/platform/frameworks/base/+/8970010a5e9f3dc5c069f56b4147552accfcbbeb
             prefs.edit().putBoolean(GAMEPAD_MOTION_SENSORS_PREF_STRING, false).apply();
         }
 
-        // This must happen after the preferences migration to ensure the preferences are populated
+        // This must happen after the preferences migration to ensure the preferences
+        // are populated
         config.bitrate = prefs.getInt(BITRATE_PREF_STRING, prefs.getInt(BITRATE_PREF_OLD_STRING, 0) * 1000);
         if (config.bitrate == 0) {
             config.bitrate = getDefaultBitrate(context);
@@ -823,11 +856,9 @@ public class PreferenceConfiguration {
         String audioConfig = prefs.getString(AUDIO_CONFIG_PREF_STRING, DEFAULT_AUDIO_CONFIG);
         if (audioConfig.equals("71")) {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_71_SURROUND;
-        }
-        else if (audioConfig.equals("51")) {
+        } else if (audioConfig.equals("51")) {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_51_SURROUND;
-        }
-        else /* if (audioConfig.equals("2")) */ {
+        } else /* if (audioConfig.equals("2")) */ {
             config.audioConfiguration = MoonBridge.AUDIO_CONFIGURATION_STEREO;
         }
 
@@ -855,7 +886,8 @@ public class PreferenceConfiguration {
         config.disableWarnings = prefs.getBoolean(DISABLE_TOASTS_PREF_STRING, DEFAULT_DISABLE_TOASTS);
         config.enforceDisplayMode = prefs.getBoolean(ENFORCE_DISPLAY_MODE_PREF_STRING, DEFAULT_ENFORCE_DISPLAY_MODE);
         config.useVirtualDisplay = prefs.getBoolean(USE_VIRTUAL_DISPLAY_PREF_STRING, DEFAULT_USE_VIRTUAL_DISPLAY);
-        config.enableUltraLowLatency = prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING, DEFAULT_ENABLE_ULTRA_LOW_LATENCY);
+        config.enableUltraLowLatency = prefs.getBoolean(ENABLE_ULTRA_LOW_LATENCY_PREF_STRING,
+                DEFAULT_ENABLE_ULTRA_LOW_LATENCY);
         config.enableSops = prefs.getBoolean(SOPS_PREF_STRING, DEFAULT_SOPS);
         config.playHostAudio = prefs.getBoolean(HOST_AUDIO_PREF_STRING, DEFAULT_HOST_AUDIO);
         config.smallIconMode = prefs.getBoolean(SMALL_ICONS_PREF_STRING, getDefaultSmallMode(context));
@@ -886,117 +918,217 @@ public class PreferenceConfiguration {
                 break;
         }
         config.onscreenController = prefs.getBoolean(ONSCREEN_CONTROLLER_PREF_STRING, DEFAULT_ONSCREEN_CONTROLLER);
-        config.hideOSCWhenHasGamepad = prefs.getBoolean(CHECKBOX_HIDE_OSC_WHEN_HAS_GAMEPAD, DEFAULT_HIDE_OSC_WHEN_HAS_GAMEPAD);
+        config.hideOSCWhenHasGamepad = prefs.getBoolean(CHECKBOX_HIDE_OSC_WHEN_HAS_GAMEPAD,
+                DEFAULT_HIDE_OSC_WHEN_HAS_GAMEPAD);
         config.onlyL3R3 = prefs.getBoolean(ONLY_L3_R3_PREF_STRING, ONLY_L3_R3_DEFAULT);
         config.showGuideButton = prefs.getBoolean(SHOW_GUIDE_BUTTON_PREF_STRING, SHOW_GUIDE_BUTTON_DEFAULT);
-        config.enableHdr = prefs.getBoolean(ENABLE_HDR_PREF_STRING, DEFAULT_ENABLE_HDR) && !isShieldAtvFirmwareWithBrokenHdr();
+        config.enableHdr = prefs.getBoolean(ENABLE_HDR_PREF_STRING, DEFAULT_ENABLE_HDR)
+                && !isShieldAtvFirmwareWithBrokenHdr();
         config.enablePip = prefs.getBoolean(ENABLE_PIP_PREF_STRING, DEFAULT_ENABLE_PIP);
         config.enablePerfOverlay = prefs.getBoolean(ENABLE_PERF_OVERLAY_STRING, DEFAULT_ENABLE_PERF_OVERLAY);
         config.enablePerfLogging = prefs.getBoolean(ENABLE_PERF_LOGGING, DEFAULT_ENABLE_PERF_LOGGING);
-        config.enablePerfOverlayLite = prefs.getBoolean("checkbox_enable_perf_overlay_lite",DEFAULT_ENABLE_PERF_OVERLAY);
-        config.enablePerfOverlayBottom = prefs.getBoolean("checkbox_enable_perf_overlay_bottom",DEFAULT_PERF_OVERLAY_BOTTOM);
+        config.enablePerfOverlayLite = prefs.getBoolean("checkbox_enable_perf_overlay_lite",
+                DEFAULT_ENABLE_PERF_OVERLAY);
+        config.enablePerfOverlayBottom = prefs.getBoolean("checkbox_enable_perf_overlay_bottom",
+                DEFAULT_PERF_OVERLAY_BOTTOM);
         config.bindAllUsb = prefs.getBoolean(BIND_ALL_USB_STRING, DEFAULT_BIND_ALL_USB);
         config.mouseEmulation = prefs.getBoolean(MOUSE_EMULATION_STRING, DEFAULT_MOUSE_EMULATION);
         config.mouseNavButtons = prefs.getBoolean(MOUSE_NAV_BUTTONS_STRING, DEFAULT_MOUSE_NAV_BUTTONS);
         config.unlockFps = prefs.getBoolean(UNLOCK_FPS_STRING, DEFAULT_UNLOCK_FPS);
         config.vibrateOsc = prefs.getBoolean(VIBRATE_OSC_PREF_STRING, DEFAULT_VIBRATE_OSC);
         config.vibrateFallbackToDevice = prefs.getBoolean(VIBRATE_FALLBACK_PREF_STRING, DEFAULT_VIBRATE_FALLBACK);
-        config.vibrateFallbackToDeviceStrength = prefs.getInt(VIBRATE_FALLBACK_STRENGTH_PREF_STRING, DEFAULT_VIBRATE_FALLBACK_STRENGTH);
+        config.vibrateFallbackToDeviceStrength = prefs.getInt(VIBRATE_FALLBACK_STRENGTH_PREF_STRING,
+                DEFAULT_VIBRATE_FALLBACK_STRENGTH);
         config.flipFaceButtons = prefs.getBoolean(FLIP_FACE_BUTTONS_PREF_STRING, DEFAULT_FLIP_FACE_BUTTONS);
-//        config.touchscreenTrackpad = prefs.getBoolean(TOUCHSCREEN_TRACKPAD_PREF_STRING, DEFAULT_TOUCHSCREEN_TRACKPAD);
+        // config.touchscreenTrackpad =
+        // prefs.getBoolean(TOUCHSCREEN_TRACKPAD_PREF_STRING,
+        // DEFAULT_TOUCHSCREEN_TRACKPAD);
         config.enableLatencyToast = prefs.getBoolean(LATENCY_TOAST_PREF_STRING, DEFAULT_LATENCY_TOAST);
-        config.enableBackMenu = prefs.getBoolean(CHECKBOX_ENABLE_QUIT_DIALOG,true);
-        config.enableFloatingButton = prefs.getBoolean(CHECKBOX_ENABLE_FLOATING_BUTTON,DEFAULT_ENABLE_FLOATING_BUTTON);
-        config.showOverlayZoomToggleButton = prefs.getBoolean(CHECKBOX_SHOW_OVERLAY_ZOOM_TOGGLE_BUTTON, DEFAULT_SHOW_OVERLAY_TOGGLE_BUTTON);
-        config.autoOrientation = prefs.getBoolean(CHECKBOX_AUTO_ORIENTATION,false);
-        config.autoInvertVideoResolution = prefs.getBoolean(AUTO_INVERT_VIDEO_RESOLUTION_PREF_STRING, DEFAULT_AUTO_INVERT_VIDEO_RESOLUTION);
-        config.resolutionScaleFactor = prefs.getInt(RESOLUTION_SCALE_FACTOR_PREF_STRING, DEFAULT_RESOLUTION_SCALE_FACTOR);
-        config.videoSharpenStrength = prefs.getInt(VIDEO_SHARPEN_STRENGTH_PREF_STRING, DEFAULT_VIDEO_SHARPEN_STRENGTH);
-        config.videoSharpenClamp = prefs.getInt(VIDEO_SHARPEN_CLAMP_PREF_STRING, DEFAULT_VIDEO_SHARPEN_CLAMP);
-        config.videoSharpenRadius = prefs.getInt(VIDEO_SHARPEN_RADIUS_PREF_STRING, DEFAULT_VIDEO_SHARPEN_RADIUS);
-        config.videoSaturation = prefs.getInt(VIDEO_SATURATION_PREF_STRING, DEFAULT_VIDEO_SATURATION);
+        config.enableBackMenu = prefs.getBoolean(CHECKBOX_ENABLE_QUIT_DIALOG, true);
+        config.enableFloatingButton = prefs.getBoolean(CHECKBOX_ENABLE_FLOATING_BUTTON, DEFAULT_ENABLE_FLOATING_BUTTON);
+        config.showOverlayZoomToggleButton = prefs.getBoolean(CHECKBOX_SHOW_OVERLAY_ZOOM_TOGGLE_BUTTON,
+                DEFAULT_SHOW_OVERLAY_TOGGLE_BUTTON);
+        config.autoOrientation = prefs.getBoolean(CHECKBOX_AUTO_ORIENTATION, false);
+        config.autoInvertVideoResolution = prefs.getBoolean(AUTO_INVERT_VIDEO_RESOLUTION_PREF_STRING,
+                DEFAULT_AUTO_INVERT_VIDEO_RESOLUTION);
+        config.resolutionScaleFactor = prefs.getInt(RESOLUTION_SCALE_FACTOR_PREF_STRING,
+                DEFAULT_RESOLUTION_SCALE_FACTOR);
+        config.resumeWithoutConfirm = prefs.getBoolean(RESUME_WITHOUT_CONFIRM_PREF_STRING,
+                DEFAULT_RESUME_WITHOUT_CONFIRM);
 
-        config.resumeWithoutConfirm = prefs.getBoolean(RESUME_WITHOUT_CONFIRM_PREF_STRING, DEFAULT_RESUME_WITHOUT_CONFIRM);
+        config.enableKeyboard = prefs.getBoolean(CHECKBOX_ENABLE_KEYBOARD, false);
 
-        config.enableKeyboard = prefs.getBoolean(CHECKBOX_ENABLE_KEYBOARD,false);
+        config.enableKeyboardVibrate = prefs.getBoolean(CHECKBOX_ENABLE_KEYBOARD_VIBRATE, false);
+        // 兼容joycon手柄
+        config.enableJoyConFix = prefs.getBoolean("checkbox_joycon_fix", false);
+        // 全键盘透明度
+        config.oscKeyboardOpacity = prefs.getInt("seekbar_keyboard_axi_opacity", DEFAULT_OPACITY);
 
-        config.enableKeyboardVibrate = prefs.getBoolean(CHECKBOX_ENABLE_KEYBOARD_VIBRATE,false);
-        //兼容joycon手柄
-        config.enableJoyConFix = prefs.getBoolean("checkbox_joycon_fix",false);
-        //全键盘透明度
-        config.oscKeyboardOpacity = prefs.getInt("seekbar_keyboard_axi_opacity",DEFAULT_OPACITY);
+        config.enableOnScreenStyleOfficial = prefs.getBoolean("checkbox_onscreen_style_official", false);
 
-        config.enableOnScreenStyleOfficial = prefs.getBoolean("checkbox_onscreen_style_official",false);
+        config.enableNewAnalogStickOpacity = prefs.getInt("seekbar_osc_free_analog_stick_opacity", 20);
 
-        config.enableNewAnalogStickOpacity = prefs.getInt("seekbar_osc_free_analog_stick_opacity",20);
+        config.onscreenKeyboardHeight = prefs.getInt("seekbar_onscreen_keyboard_height", 200);
+        config.onscreenKeyboardWidth = prefs.getInt("seekbar_onscreen_keyboard_width", 1000);
+        config.onscreenKeyboardAlignMode = prefs.getString(LIST_ONSCREEN_KEYBOARD_ALIGN_MODE,
+                DEFAULT_ONSCREEN_KEYBOARD_ALIGN_MODE);
 
-        config.onscreenKeyboardHeight = prefs.getInt("seekbar_onscreen_keyboard_height",200);
-        config.onscreenKeyboardWidth = prefs.getInt("seekbar_onscreen_keyboard_width",1000);
-        config.onscreenKeyboardAlignMode = prefs.getString(LIST_ONSCREEN_KEYBOARD_ALIGN_MODE, DEFAULT_ONSCREEN_KEYBOARD_ALIGN_MODE);
+        config.enableNewAnalogStick = prefs.getBoolean(CHECKBOX_CHECKBOX_ENABLE_ANALOG_STICK_NEW, false);
 
-        config.enableNewAnalogStick=prefs.getBoolean(CHECKBOX_CHECKBOX_ENABLE_ANALOG_STICK_NEW,false);
+        config.enableExDisplay = prefs.getBoolean("checkbox_enable_exdisplay", false);
 
-        config.enableExDisplay=prefs.getBoolean("checkbox_enable_exdisplay",false);
+        config.alignDisplayTopCenter = prefs.getBoolean("checkbox_enable_view_top_center", false);
 
-        config.alignDisplayTopCenter =prefs.getBoolean("checkbox_enable_view_top_center",false);
+        config.touchSensitivityX = prefs.getInt(SEEKBAR_TOUCH_SENSITIVITY, 100);
 
-        config.touchSensitivityX =prefs.getInt(SEEKBAR_TOUCH_SENSITIVITY,100);
+        config.touchSensitivityY = prefs.getInt("seekbar_touch_sensitivity_opacity_y", 100);
 
-        config.touchSensitivityY=prefs.getInt("seekbar_touch_sensitivity_opacity_y",100);
+        config.touchSensitivityRotationAuto = prefs.getBoolean("checkbox_enable_touch_sensitivity_rotation_auto", true);
 
-        config.touchSensitivityRotationAuto=prefs.getBoolean("checkbox_enable_touch_sensitivity_rotation_auto",true);
+        config.touchSensitivityGlobal = prefs.getBoolean("checkbox_enable_global_touch_sensitivity", false);
 
-        config.touchSensitivityGlobal=prefs.getBoolean("checkbox_enable_global_touch_sensitivity",false);
+        config.enableTouchSensitivity = prefs.getBoolean("checkbox_enable_touch_sensitivity", false);
 
-        config.enableTouchSensitivity=prefs.getBoolean("checkbox_enable_touch_sensitivity",false);
-
-        config.enableMouseLocalCursor=prefs.getBoolean("checkbox_mouse_local_cursor",false);
+        config.enableMouseLocalCursor = prefs.getBoolean("checkbox_mouse_local_cursor", false);
 
         config.enableMultiTouchGestures = prefs.getBoolean("checkbox_multi_touch_gestures", false);
 
+        config.enablePerfOverlayLiteDialog = prefs.getBoolean("checkbox_enable_perf_overlay_lite_dialog", false);
 
-        config.enablePerfOverlayLiteDialog=prefs.getBoolean("checkbox_enable_perf_overlay_lite_dialog",false);
+        config.disableDefaultExtraKeys = prefs.getBoolean("checkbox_enable_clear_default_special_button", false);
 
-        config.disableDefaultExtraKeys =prefs.getBoolean("checkbox_enable_clear_default_special_button", false);
-
-        config.enableDeviceRumble=prefs.getBoolean("checkbox_enable_device_rumble", false);
+        config.enableDeviceRumble = prefs.getBoolean("checkbox_enable_device_rumble", false);
 
         config.enableCommitText = prefs.getBoolean(CHECKBOX_ENABLE_COMMIT_TEXT, DEFAULT_ENABLE_COMMIT_TEXT);
 
-        config.enableKeyboardSquare=prefs.getBoolean("checkbox_enable_keyboard_square",false);
+        config.enableKeyboardSquare = prefs.getBoolean("checkbox_enable_keyboard_square", false);
 
-        config.touchPadSensitivity=prefs.getInt("seekbar_touchpad_sensitivity_opacity",100);
+        config.touchPadSensitivity = prefs.getInt("seekbar_touchpad_sensitivity_opacity", 100);
 
-        config.touchPadYSensitity=prefs.getInt("seekbar_touchpad_sensitivity_y_opacity",100);
+        config.touchPadYSensitity = prefs.getInt("seekbar_touchpad_sensitivity_y_opacity", 100);
 
         config.trackpadSensitivityX = prefs.getInt(SEEKBAR_TRACKPAD_SENSITIVITY_X, DEFAULT_TRACKPAD_SENSITIVITY_X);
         config.trackpadSensitivityY = prefs.getInt(SEEKBAR_TRACKPAD_SENSITIVITY_Y, DEFAULT_TRACKPAD_SENSITIVITY_Y);
-        config.trackpadDragDropVibration = prefs.getBoolean(CHECKBOX_TRACKPAD_DRAG_DROP_VIBRATION, DEFAULT_TRACKPAD_DRAG_DROP_VIBRATION);
-        config.trackpadDragDropThreshold = prefs.getInt(SEEKBAR_TRACKPAD_DRAG_DROP_THRESHOLD, DEFAULT_TRACKPAD_DRAG_DROP_THRESHOLD);
+        config.trackpadDragDropVibration = prefs.getBoolean(CHECKBOX_TRACKPAD_DRAG_DROP_VIBRATION,
+                DEFAULT_TRACKPAD_DRAG_DROP_VIBRATION);
+        config.trackpadDragDropThreshold = prefs.getInt(SEEKBAR_TRACKPAD_DRAG_DROP_THRESHOLD,
+                DEFAULT_TRACKPAD_DRAG_DROP_THRESHOLD);
         config.trackpadSwapAxis = prefs.getBoolean(CHECKBOX_TRACKPAD_SWAP_AXIS, DEFAULT_TRACKPAD_SWAP_AXIS);
 
         config.absoluteMouseMode = prefs.getBoolean(ABSOLUTE_MOUSE_MODE_PREF_STRING, DEFAULT_ABSOLUTE_MOUSE_MODE);
-        config.enableBatteryReport = prefs.getBoolean(CHECKBOX_ENABLE_BATTERY_REPORT, DEFAULT_GAMEPAD_ENABLE_BATTERY_REPORT);
+        config.enableBatteryReport = prefs.getBoolean(CHECKBOX_ENABLE_BATTERY_REPORT,
+                DEFAULT_GAMEPAD_ENABLE_BATTERY_REPORT);
         config.forceQwerty = prefs.getBoolean(CHECKBOX_FORCE_QWERTY, DEFAULT_FORCE_QWERTY);
         config.backAsMeta = prefs.getBoolean(CHECKBOX_BACK_AS_META, DEFAULT_SEND_META_ON_PHYSICAL_BACK);
         config.ignoreSynthEvents = prefs.getBoolean(CHECKBOX_IGNORE_SYNTH_EVENTS, DEFAULT_IGNORE_SYNTH_EVENTS);
         config.backAsGuide = prefs.getBoolean(CHECKBOX_BACK_AS_GUIDE, DEFAULT_BACK_AS_GUIDE);
         config.smartClipboardSync = prefs.getBoolean(CHECKBOX_SMART_CLIPBOARD_SYNC, DEFAULT_SMART_CLIPBOARD_SYNC);
-        config.smartClipboardSyncToast = prefs.getBoolean(CHECKBOX_SMART_CLIPBOARD_SYNC_TOAST, DEFAULT_SMART_CLIPBOARD_SYNC_TOAST);
+        config.smartClipboardSyncToast = prefs.getBoolean(CHECKBOX_SMART_CLIPBOARD_SYNC_TOAST,
+                DEFAULT_SMART_CLIPBOARD_SYNC_TOAST);
         config.hideClipboardContent = prefs.getBoolean(CHECKBOX_HIDE_CLIPBOARD_CONTENT, DEFAULT_HIDE_CLIPBOARD_CONTENT);
-        config.stickyModifierKey = prefs.getBoolean(CHECKBOX_ENABLE_STICKY_MODIFIER_KEY_VIRTUAL_KEYBOARD, DEFAULT_ENABLE_STICKY_MODIFIER_KEY_VIRTUAL_KEYBOARD);
+        config.stickyModifierKey = prefs.getBoolean(CHECKBOX_ENABLE_STICKY_MODIFIER_KEY_VIRTUAL_KEYBOARD,
+                DEFAULT_ENABLE_STICKY_MODIFIER_KEY_VIRTUAL_KEYBOARD);
         config.enableAudioFx = prefs.getBoolean(ENABLE_AUDIO_FX_PREF_STRING, DEFAULT_ENABLE_AUDIO_FX);
         config.reduceRefreshRate = prefs.getBoolean(REDUCE_REFRESH_RATE_PREF_STRING, DEFAULT_REDUCE_REFRESH_RATE);
         config.fullRange = prefs.getBoolean(FULL_RANGE_PREF_STRING, DEFAULT_FULL_RANGE);
-        config.gamepadTouchpadAsMouse = prefs.getBoolean(GAMEPAD_TOUCHPAD_AS_MOUSE_PREF_STRING, DEFAULT_GAMEPAD_TOUCHPAD_AS_MOUSE);
-        config.gamepadMotionSensors = prefs.getBoolean(GAMEPAD_MOTION_SENSORS_PREF_STRING, DEFAULT_GAMEPAD_MOTION_SENSORS);
-        config.gamepadMotionSensorsFallbackToDevice = prefs.getBoolean(GAMEPAD_MOTION_FALLBACK_PREF_STRING, DEFAULT_GAMEPAD_MOTION_FALLBACK);
-        config.forceMotionSensorsFallbackToDevice = prefs.getBoolean(FORCE_MOTION_SENSORS_FALLBACK_PREF_STRING, DEFAULT_FORCE_MOTION_SENSORS_FALLBACK);
+        config.gamepadTouchpadAsMouse = prefs.getBoolean(GAMEPAD_TOUCHPAD_AS_MOUSE_PREF_STRING,
+                DEFAULT_GAMEPAD_TOUCHPAD_AS_MOUSE);
+        config.gamepadMotionSensors = prefs.getBoolean(GAMEPAD_MOTION_SENSORS_PREF_STRING,
+                DEFAULT_GAMEPAD_MOTION_SENSORS);
+        config.gamepadMotionSensorsFallbackToDevice = prefs.getBoolean(GAMEPAD_MOTION_FALLBACK_PREF_STRING,
+                DEFAULT_GAMEPAD_MOTION_FALLBACK);
+        config.forceMotionSensorsFallbackToDevice = prefs.getBoolean(FORCE_MOTION_SENSORS_FALLBACK_PREF_STRING,
+                DEFAULT_FORCE_MOTION_SENSORS_FALLBACK);
+        config.enableVulkan = prefs.getBoolean(ENABLE_VULKAN_PREF_STRING, DEFAULT_ENABLE_VULKAN);
+
+        String vulkanPacingStr = prefs.getString(VULKAN_FRAME_PACING_PREF_STRING, DEFAULT_VULKAN_FRAME_PACING);
+        if (vulkanPacingStr.equals("fifo")) {
+            config.vulkanFramePacing = VULKAN_FRAME_PACING_FIFO;
+        } else if (vulkanPacingStr.equals("raw_mailbox") || vulkanPacingStr.equals("raw_mailbox_adaptive")) {
+            config.vulkanFramePacing = VULKAN_FRAME_PACING_RAW_MAILBOX;
+        } else if (vulkanPacingStr.equals("shared_demand")) {
+            config.vulkanFramePacing = VULKAN_FRAME_PACING_SHARED_DEMAND;
+        } else if (vulkanPacingStr.equals("direct_surface")) {
+            config.vulkanFramePacing = VULKAN_FRAME_PACING_DIRECT_SURFACE;
+        } else if (vulkanPacingStr.equals("immediate")) {
+            config.vulkanFramePacing = VULKAN_FRAME_PACING_IMMEDIATE;
+        } else {
+            config.vulkanFramePacing = VULKAN_FRAME_PACING_MAILBOX;
+        }
+        try {
+            config.vulkanFrameContextCount = Integer.parseInt(prefs.getString(
+                    VULKAN_FRAME_CONTEXT_COUNT_PREF_STRING, DEFAULT_VULKAN_FRAME_CONTEXT_COUNT));
+        } catch (NumberFormatException e) {
+            config.vulkanFrameContextCount = 1;
+        }
+        config.vulkanFrameContextCount = Math.max(1, Math.min(config.vulkanFrameContextCount, 2));
+        config.enableVulkanFsrUpscaling = prefs.getBoolean(ENABLE_VULKAN_FSR_UPSCALING_PREF_STRING,
+                DEFAULT_ENABLE_VULKAN_FSR_UPSCALING);
+        config.enableVulkanLsfg = prefs.getBoolean(ENABLE_VULKAN_LSFG_PREF_STRING,
+                DEFAULT_ENABLE_VULKAN_LSFG);
+        try {
+            config.vulkanLsfgFlowScale = Float.parseFloat(prefs.getString(
+                    VULKAN_LSFG_FLOW_SCALE_PREF_STRING, DEFAULT_VULKAN_LSFG_FLOW_SCALE));
+        } catch (NumberFormatException e) {
+            config.vulkanLsfgFlowScale = 0.0f;
+        }
+        config.vulkanLsfgFlowScale = clampFloat(config.vulkanLsfgFlowScale, 0.0f, 2.0f);
+        config.vulkanLsfgPerformanceMode = prefs.getBoolean(
+                VULKAN_LSFG_PERFORMANCE_MODE_PREF_STRING,
+                DEFAULT_VULKAN_LSFG_PERFORMANCE_MODE);
+        String vulkanLsfgPresentationMode = prefs.getString(
+                VULKAN_LSFG_PRESENTATION_MODE_PREF_STRING,
+                DEFAULT_VULKAN_LSFG_PRESENTATION_MODE);
+        if (vulkanLsfgPresentationMode.equals("immediate")) {
+            config.vulkanLsfgPresentationMode = VULKAN_LSFG_PRESENTATION_IMMEDIATE;
+        } else if (vulkanLsfgPresentationMode.equals("raw_mailbox")) {
+            config.vulkanLsfgPresentationMode = VULKAN_LSFG_PRESENTATION_RAW_MAILBOX;
+        } else {
+            config.vulkanLsfgPresentationMode = VULKAN_LSFG_PRESENTATION_FIFO;
+        }
+        String vulkanSharpeningModeStr = prefs.getString(VULKAN_SHARPENING_MODE_PREF_STRING,
+                DEFAULT_VULKAN_SHARPENING_MODE);
+        if (vulkanSharpeningModeStr.equals("cas")) {
+            config.vulkanSharpeningMode = VULKAN_SHARPENING_CAS;
+        } else if (vulkanSharpeningModeStr.equals("rcas")) {
+            config.vulkanSharpeningMode = VULKAN_SHARPENING_RCAS;
+        } else {
+            config.vulkanSharpeningMode = VULKAN_SHARPENING_OFF;
+        }
+        config.vulkanSharpeningStrength = clampFloat(
+                prefs.getInt(VULKAN_SHARPENING_STRENGTH_PREF_STRING, DEFAULT_VULKAN_SHARPENING_STRENGTH) / 100.0f,
+                0.0f, 1.0f);
+        config.enableVulkanColorPostProcessing = prefs.getBoolean(ENABLE_VULKAN_COLOR_POST_PROCESSING_PREF_STRING,
+                DEFAULT_ENABLE_VULKAN_COLOR_POST_PROCESSING);
+        String vulkanHdrConversionModeStr = prefs.getString(VULKAN_HDR_CONVERSION_MODE_PREF_STRING, null);
+        if (vulkanHdrConversionModeStr == null) {
+            vulkanHdrConversionModeStr = prefs.getBoolean(LEGACY_ENABLE_VULKAN_HDR_CONVERSION_PREF_STRING, false)
+                    ? "original" : DEFAULT_VULKAN_HDR_CONVERSION_MODE;
+        }
+        if (vulkanHdrConversionModeStr.equals("original")) {
+            config.vulkanHdrConversionMode = VULKAN_HDR_CONVERSION_ORIGINAL;
+        } else if (vulkanHdrConversionModeStr.equals("medium")) {
+            config.vulkanHdrConversionMode = VULKAN_HDR_CONVERSION_MEDIUM;
+        } else if (vulkanHdrConversionModeStr.equals("lightweight")) {
+            config.vulkanHdrConversionMode = VULKAN_HDR_CONVERSION_LIGHTWEIGHT;
+        } else {
+            config.vulkanHdrConversionMode = VULKAN_HDR_CONVERSION_OFF;
+        }
+        config.vulkanColorSaturation = clampFloat(
+                prefs.getInt(VULKAN_COLOR_SATURATION_PREF_STRING, DEFAULT_VULKAN_COLOR_SATURATION) / 100.0f,
+                0.0f, 2.0f);
+        config.vulkanColorVibrance = clampFloat(
+                prefs.getInt(VULKAN_COLOR_VIBRANCE_PREF_STRING, DEFAULT_VULKAN_COLOR_VIBRANCE) / 100.0f,
+                -1.0f, 1.0f);
+        config.enableAsyncDecoderCallbacks = prefs.getBoolean(ENABLE_ASYNC_DECODER_CALLBACKS_PREF_STRING,
+                DEFAULT_ENABLE_ASYNC_DECODER_CALLBACKS);
 
         // Read custom values
         config.customResolution = prefs.getString(CUSTOM_RESOLUTION_PREF_STRING, null);
         config.customRefreshRate = prefs.getString(CUSTOM_REFRESH_RATE_PREF_STRING, null);
-//        config.customBitrate = prefs.getString(CUSTOM_BITRATE_PREF_STRING, null);
+        // config.customBitrate = prefs.getString(CUSTOM_BITRATE_PREF_STRING, null);
+
+        config.appOrientation = prefs.getString(APP_ORIENTATION_PREF_STRING, DEFAULT_APP_ORIENTATION);
 
         config.rememberZoomPan = prefs.getBoolean(CHECKBOX_REMEMBER_ZOOM_PAN, DEFAULT_REMEMBER_ZOOM_PAN);
         config.zoomScale = prefs.getFloat(NUMBER_ZOOM_SCALE, DEFAULT_ZOOM_SCALE);
@@ -1005,4 +1137,5 @@ public class PreferenceConfiguration {
 
         return config;
     }
+
 }

@@ -1,5 +1,24 @@
 apply plugin: 'com.android.application'
 
+def vulkanShaderDir = file('src/main/jni/native-renderer')
+def generateVulkanShaders = tasks.register('generateVulkanShaders', Exec) {
+    inputs.files(
+            file("${vulkanShaderDir}/screen.vert"),
+            file("${vulkanShaderDir}/screen.frag"),
+            file("${vulkanShaderDir}/generate_vulkan_shaders.sh"))
+    outputs.files(
+            file("${vulkanShaderDir}/screen.vert.spv"),
+            file("${vulkanShaderDir}/screen.frag.spv"),
+            file("${vulkanShaderDir}/vulkan_shaders.h"))
+    commandLine file("${vulkanShaderDir}/generate_vulkan_shaders.sh").absolutePath
+}
+
+tasks.configureEach { task ->
+    if (task.name.startsWith('configureNdkBuild')) {
+        task.dependsOn(generateVulkanShaders)
+    }
+}
+
 android {
     ndkVersion "27.0.12077973"
 
@@ -10,9 +29,16 @@ android {
     defaultConfig {
         minSdk 21
         targetSdk 34
+        manifestPlaceholders = [gwpAsanMode: "never"]
 
         versionName "20.2.6"
         versionCode = 57
+
+        externalNativeBuild {
+            ndkBuild {
+                arguments "APP_PERF=1", "APP_OPTIM=release", "NDK_DEBUG=0"
+            }
+        }
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
         ndk.debugSymbolLevel = 'FULL'
@@ -22,6 +48,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        prefab = true
     }
 
     productFlavors {
@@ -96,12 +123,13 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix ".noirdebug"
+            manifestPlaceholders = [gwpAsanMode: "always"]
             resValue "string", "app_label", "Diana"
             resValue "string", "app_label_root", "Diana (Root)"
             resValue "string", "app_label_game", "Diana (Game)"
 
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         release {
             // To whomever is releasing/using an APK in release mode with
@@ -140,7 +168,7 @@ android {
             resValue "string", "app_label_game", "Artemis (Game)"
 
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.debug
         }
     }
@@ -171,7 +199,6 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'com.google.android.material:material:1.12.0'
     implementation 'com.github.ByteHamster:SearchPreference:v2.5.1'
-
     // Unit test dependencies
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'androidx.test:core:1.6.1'

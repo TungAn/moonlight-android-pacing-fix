@@ -5,10 +5,14 @@ import android.os.SystemClock;
 class VideoStats {
 
     long decoderTimeMs;
+    long decoderTimeUs;
+    int decoderSamples;
+    int decoderMisses;
     long totalTimeMs;
     int totalFrames;
     int totalFramesReceived;
     int totalFramesRendered;
+    int nativeVulkanFramesDropped;
     int frameLossEvents;
     int framesLost;
     char minHostProcessingLatency;
@@ -19,10 +23,14 @@ class VideoStats {
 
     void add(VideoStats other) {
         this.decoderTimeMs += other.decoderTimeMs;
+        this.decoderTimeUs += other.decoderTimeUs;
+        this.decoderSamples += other.decoderSamples;
+        this.decoderMisses += other.decoderMisses;
         this.totalTimeMs += other.totalTimeMs;
         this.totalFrames += other.totalFrames;
         this.totalFramesReceived += other.totalFramesReceived;
         this.totalFramesRendered += other.totalFramesRendered;
+        this.nativeVulkanFramesDropped += other.nativeVulkanFramesDropped;
         this.frameLossEvents += other.frameLossEvents;
         this.framesLost += other.framesLost;
 
@@ -44,10 +52,14 @@ class VideoStats {
 
     void copy(VideoStats other) {
         this.decoderTimeMs = other.decoderTimeMs;
+        this.decoderTimeUs = other.decoderTimeUs;
+        this.decoderSamples = other.decoderSamples;
+        this.decoderMisses = other.decoderMisses;
         this.totalTimeMs = other.totalTimeMs;
         this.totalFrames = other.totalFrames;
         this.totalFramesReceived = other.totalFramesReceived;
         this.totalFramesRendered = other.totalFramesRendered;
+        this.nativeVulkanFramesDropped = other.nativeVulkanFramesDropped;
         this.frameLossEvents = other.frameLossEvents;
         this.framesLost = other.framesLost;
         this.minHostProcessingLatency = other.minHostProcessingLatency;
@@ -59,10 +71,14 @@ class VideoStats {
 
     void clear() {
         this.decoderTimeMs = 0;
+        this.decoderTimeUs = 0;
+        this.decoderSamples = 0;
+        this.decoderMisses = 0;
         this.totalTimeMs = 0;
         this.totalFrames = 0;
         this.totalFramesReceived = 0;
         this.totalFramesRendered = 0;
+        this.nativeVulkanFramesDropped = 0;
         this.frameLossEvents = 0;
         this.framesLost = 0;
         this.minHostProcessingLatency = 0;

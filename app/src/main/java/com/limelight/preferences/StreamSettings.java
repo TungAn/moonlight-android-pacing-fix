@@ -54,6 +54,7 @@ import com.limelight.PcView;
 import com.limelight.R;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControllerConfigurationLoader;
 import com.limelight.binding.video.MediaCodecHelper;
+import com.limelight.binding.video.LsfgRuntime;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.FileUriUtils;
 import com.limelight.utils.PerformanceDataTracker;
@@ -782,6 +783,34 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
                 });
             }
 
+            Preference lsfgImportPreference = findPreference("import_lossless_scaling_dll");
+            CheckBoxPreference lsfgEnablePreference = findPreference(
+                    PreferenceConfiguration.ENABLE_VULKAN_LSFG_PREF_STRING);
+            if (lsfgImportPreference != null) {
+                if (LsfgRuntime.isInstalled(requireContext())) {
+                    lsfgImportPreference.setSummary(R.string.summary_lossless_scaling_ready);
+                }
+                lsfgImportPreference.setOnPreferenceClickListener(preference -> {
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    // Android file managers do not consistently assign a MIME
+                    // type to .dll files, so allow all openable documents.
+                    intent.setType("*/*");
+                    startActivityForResult(intent, READ_REQUEST_LSFG_DLL);
+                    return true;
+                });
+            }
+            if (lsfgEnablePreference != null) {
+                lsfgEnablePreference.setOnPreferenceChangeListener((preference, newValue) -> {
+                    if ((Boolean) newValue && !LsfgRuntime.isInstalled(requireContext())) {
+                        Toast.makeText(requireContext(), R.string.toast_lossless_scaling_required,
+                                Toast.LENGTH_LONG).show();
+                        return false;
+                    }
+                    return true;
+                });
+            }
+
             _pref = findPreference("share_performance_logs");
             if (_pref != null) {
                 _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
@@ -1008,10 +1037,37 @@ public class StreamSettings extends AppCompatActivity implements SearchPreferenc
 
         int READ_REQUEST_CODE = 1001;
         int READ_REQUEST_SPECIAL_CODE = 1002;
+        int READ_REQUEST_LSFG_DLL = 1003;
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
             super.onActivityResult(requestCode, resultCode, data);
+            if (requestCode == READ_REQUEST_LSFG_DLL && resultCode == Activity.RESULT_OK &&
+                    data != null && data.getData() != null) {
+                final Uri uri = data.getData();
+                new Thread(() -> {
+                    int result;
+                    try {
+                        result = LsfgRuntime.importDll(requireContext().getApplicationContext(), uri);
+                    } catch (IOException e) {
+                        Log.e("StreamSettings", "Lossless.dll import failed", e);
+                        result = -100;
+                    }
+                    final int importResult = result;
+                    requireActivity().runOnUiThread(() -> {
+                        if (importResult == 0) {
+                            Toast.makeText(requireContext(), R.string.toast_lossless_scaling_imported,
+                                    Toast.LENGTH_LONG).show();
+                            reloadSettings();
+                        } else {
+                            Toast.makeText(requireContext(), getString(
+                                            R.string.toast_lossless_scaling_import_failed, importResult),
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }, "LSFG shader import").start();
+                return;
+            }
             if (requestCode == READ_REQUEST_CODE && resultCode == Activity.RESULT_OK && data.getData() != null) {
                 try {
                     Uri uri = data.getData();

@@ -87,6 +87,14 @@
             android:summary="@string/summary_checkbox_auto_invert_video_resolution"
             android:title="@string/title_checkbox_auto_invert_video_resolution"
             app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="auto"
+            android:entries="@array/orientation_names"
+            android:entryValues="@array/orientation_values"
+            android:key="list_app_orientation"
+            android:summary="@string/summary_app_orientation"
+            android:title="@string/title_app_orientation"
+            app:iconSpaceReserved="false" />
 
         <CheckBoxPreference
             android:defaultValue="false"
@@ -108,62 +116,6 @@
             seekbar:keyStep="0"
             seekbar:min="20"
             seekbar:step="1" />
-
-        <com.limelight.preferences.SeekBarPreference
-            android:defaultValue="0"
-            android:dialogMessage="@string/summary_video_sharpen_strength"
-            android:key="seekbar_video_sharpen_strength"
-            android:max="400"
-            android:summary="@string/summary_video_sharpen_strength"
-            android:text="@string/suffix_seekbar_sharpen_strength"
-            android:title="@string/title_video_sharpen_strength"
-            app:iconSpaceReserved="false"
-            seekbar:divisor="1"
-            seekbar:keyStep="5"
-            seekbar:min="0"
-            seekbar:step="5" />
-
-        <com.limelight.preferences.SeekBarPreference
-            android:defaultValue="100"
-            android:dialogMessage="@string/summary_video_sharpen_clamp"
-            android:key="seekbar_video_sharpen_clamp"
-            android:max="400"
-            android:summary="@string/summary_video_sharpen_clamp"
-            android:text="@string/suffix_seekbar_sharpen_clamp"
-            android:title="@string/title_video_sharpen_clamp"
-            app:iconSpaceReserved="false"
-            seekbar:divisor="1"
-            seekbar:keyStep="5"
-            seekbar:min="50"
-            seekbar:step="5" />
-
-        <com.limelight.preferences.SeekBarPreference
-            android:defaultValue="100"
-            android:dialogMessage="@string/summary_video_sharpen_radius"
-            android:key="seekbar_video_sharpen_radius"
-            android:max="300"
-            android:summary="@string/summary_video_sharpen_radius"
-            android:text="@string/suffix_seekbar_sharpen_radius"
-            android:title="@string/title_video_sharpen_radius"
-            app:iconSpaceReserved="false"
-            seekbar:divisor="1"
-            seekbar:keyStep="5"
-            seekbar:min="50"
-            seekbar:step="5" />
-
-        <com.limelight.preferences.SeekBarPreference
-            android:defaultValue="100"
-            android:dialogMessage="@string/summary_video_saturation"
-            android:key="seekbar_video_saturation"
-            android:max="300"
-            android:summary="@string/summary_video_saturation"
-            android:text="@string/suffix_seekbar_video_saturation"
-            android:title="@string/title_video_saturation"
-            app:iconSpaceReserved="false"
-            seekbar:divisor="1"
-            seekbar:keyStep="5"
-            seekbar:min="0"
-            seekbar:step="5" />
 
         <ListPreference
             android:defaultValue="fit"
@@ -214,6 +166,150 @@
             android:key="checkbox_enable_hdr"
             android:summary="@string/summary_enable_hdr"
             android:title="@string/title_enable_hdr"
+            app:iconSpaceReserved="false" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="checkbox_enable_vulkan"
+            android:summary="@string/summary_enable_vulkan"
+            android:title="@string/title_enable_vulkan"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:defaultValue="mailbox"
+            android:dependency="checkbox_enable_vulkan"
+            android:entries="@array/vulkan_frame_pacing_names"
+            android:entryValues="@array/vulkan_frame_pacing_values"
+            android:key="list_vulkan_frame_pacing"
+            android:summary="@string/summary_vulkan_frame_pacing"
+            android:title="@string/title_vulkan_frame_pacing"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="1"
+            android:dependency="checkbox_enable_vulkan"
+            android:entries="@array/vulkan_frame_context_count_names"
+            android:entryValues="@array/vulkan_frame_context_count_values"
+            android:key="list_vulkan_frame_context_count"
+            android:summary="@string/summary_vulkan_frame_context_count"
+            android:title="@string/title_vulkan_frame_context_count"
+            app:iconSpaceReserved="false" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="checkbox_enable_vulkan"
+            android:key="checkbox_enable_vulkan_fsr_upscaling"
+            android:summary="@string/summary_enable_vulkan_fsr_upscaling"
+            android:title="@string/title_enable_vulkan_fsr_upscaling"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:dependency="checkbox_enable_vulkan"
+            android:key="import_lossless_scaling_dll"
+            android:summary="@string/summary_import_lossless_scaling_dll"
+            android:title="@string/title_import_lossless_scaling_dll"
+            app:iconSpaceReserved="false" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="checkbox_enable_vulkan"
+            android:key="checkbox_enable_vulkan_lsfg"
+            android:summary="@string/summary_enable_vulkan_lsfg"
+            android:title="@string/title_enable_vulkan_lsfg"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="0"
+            android:dependency="checkbox_enable_vulkan_lsfg"
+            android:entries="@array/vulkan_lsfg_flow_scale_names"
+            android:entryValues="@array/vulkan_lsfg_flow_scale_values"
+            android:key="list_vulkan_lsfg_flow_scale"
+            android:summary="@string/summary_vulkan_lsfg_flow_scale"
+            android:title="@string/title_vulkan_lsfg_flow_scale"
+            app:iconSpaceReserved="false" />
+
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="checkbox_enable_vulkan_lsfg"
+            android:key="checkbox_vulkan_lsfg_performance_mode"
+            android:summary="@string/summary_vulkan_lsfg_performance_mode"
+            android:title="@string/title_vulkan_lsfg_performance_mode"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="fifo"
+            android:dependency="checkbox_enable_vulkan_lsfg"
+            android:entries="@array/vulkan_lsfg_presentation_mode_names"
+            android:entryValues="@array/vulkan_lsfg_presentation_mode_values"
+            android:key="list_vulkan_lsfg_presentation_mode"
+            android:summary="@string/summary_vulkan_lsfg_presentation_mode"
+            android:title="@string/title_vulkan_lsfg_presentation_mode"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="off"
+            android:dependency="checkbox_enable_vulkan"
+            android:entries="@array/vulkan_sharpening_mode_names"
+            android:entryValues="@array/vulkan_sharpening_mode_values"
+            android:key="list_vulkan_sharpening_mode"
+            android:summary="@string/summary_vulkan_sharpening_mode"
+            android:title="@string/title_vulkan_sharpening_mode"
+            app:iconSpaceReserved="false" />
+
+        <com.limelight.preferences.SeekBarPreference
+            android:defaultValue="50"
+            android:dependency="checkbox_enable_vulkan"
+            android:dialogMessage="@string/summary_vulkan_sharpening_strength"
+            android:key="seekbar_vulkan_sharpening_strength"
+            android:max="100"
+            android:summary="@string/summary_vulkan_sharpening_strength"
+            android:text="@string/suffix_percent"
+            android:title="@string/title_vulkan_sharpening_strength"
+            app:iconSpaceReserved="false"
+            seekbar:keyStep="5"
+            seekbar:min="0"
+            seekbar:step="5" />
+
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="checkbox_enable_vulkan"
+            android:key="checkbox_enable_vulkan_color_post_processing"
+            android:summary="@string/summary_enable_vulkan_color_post_processing"
+            android:title="@string/title_enable_vulkan_color_post_processing"
+            app:iconSpaceReserved="false" />
+
+        <com.limelight.preferences.SeekBarPreference
+            android:defaultValue="100"
+            android:dependency="checkbox_enable_vulkan_color_post_processing"
+            android:dialogMessage="@string/summary_vulkan_color_saturation"
+            android:key="seekbar_vulkan_color_saturation"
+            android:max="200"
+            android:summary="@string/summary_vulkan_color_saturation"
+            android:text="@string/suffix_percent"
+            android:title="@string/title_vulkan_color_saturation"
+            app:iconSpaceReserved="false"
+            seekbar:keyStep="5"
+            seekbar:min="0"
+            seekbar:step="5" />
+
+        <com.limelight.preferences.SeekBarPreference
+            android:defaultValue="0"
+            android:dependency="checkbox_enable_vulkan_color_post_processing"
+            android:dialogMessage="@string/summary_vulkan_color_vibrance"
+            android:key="seekbar_vulkan_color_vibrance"
+            android:max="100"
+            android:summary="@string/summary_vulkan_color_vibrance"
+            android:text="@string/suffix_percent"
+            android:title="@string/title_vulkan_color_vibrance"
+            app:iconSpaceReserved="false"
+            seekbar:keyStep="5"
+            seekbar:min="-100"
+            seekbar:step="5" />
+
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:key="checkbox_enable_async_decoder_callbacks"
+            android:summary="@string/summary_enable_async_decoder_callbacks"
+            android:title="@string/title_enable_async_decoder_callbacks"
             app:iconSpaceReserved="false" />
 
         <CheckBoxPreference
